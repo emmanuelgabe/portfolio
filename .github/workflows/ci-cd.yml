@@ -42,7 +42,9 @@ env:
 
 jobs:
   build-and-test:
-    runs-on: self-hosted
+    # Pull request code never runs on the self-hosted runner: that machine hosts production,
+    # and a PR may come from a fork or carry a compromised dependency (npm/gradle scripts).
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'self-hosted' }}
     outputs:
       version: ${{ steps.version.outputs.VERSION }}
     steps:
