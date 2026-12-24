@@ -1,7 +1,16 @@
 import { EnvironmentProviders, Injectable, inject, provideAppInitializer } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, throwError, timer, Subscription, Subject, of } from 'rxjs';
+import {
+  BehaviorSubject,
+  defer,
+  Observable,
+  throwError,
+  timer,
+  Subscription,
+  Subject,
+  of,
+} from 'rxjs';
 import {
   tap,
   catchError,
@@ -40,6 +49,8 @@ export class AuthService {
   private readonly apiUrl = `${environment.apiUrl}/api/auth`;
   private readonly REFRESH_BUFFER_SECONDS = 60;
   private readonly REFRESH_TIMEOUT_MS = 10000;
+  private readonly REFRESH_RETRY_COUNT = 2;
+  private readonly REFRESH_RETRY_DELAY_MS = 5000;
 
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
@@ -309,20 +320,38 @@ export class AuthService {
       .pipe(
         switchMap(() => {
           this.logger.info('[AUTH_SCHEDULE] Executing scheduled token refresh');
-          return this.refreshToken();
-        }),
-        retry({
-          count: 2,
-          delay: 5000,
+          return this.refreshWithRetry();
         })
       )
       .subscribe({
         error: (error) => {
-          this.logger.error('[AUTH_SCHEDULE] Scheduled refresh failed after retries', {
+          this.logger.error('[AUTH_SCHEDULE] Scheduled refresh failed', {
             error: error.message,
           });
         },
       });
+  }
+
+  /**
+   * Refresh the token, retrying temporary failures within the expiration buffer.
+   * A 401 is final, and retrying a 429 would only use up more of the refresh quota.
+   */
+  private refreshWithRetry(): Observable<AccessTokenResponse> {
+    return defer(() => this.refreshToken()).pipe(
+      retry({
+        count: this.REFRESH_RETRY_COUNT,
+        delay: (error, retryCount) => {
+          if (error.status === 401 || error.status === 429) {
+            return throwError(() => error);
+          }
+          this.logger.warn('[AUTH_SCHEDULE] Scheduled refresh failed, retrying', {
+            attempt: retryCount,
+            status: error.status,
+          });
+          return timer(this.REFRESH_RETRY_DELAY_MS);
+        },
+      })
+    );
   }
 
   /**
