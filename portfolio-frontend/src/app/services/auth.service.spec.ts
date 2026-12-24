@@ -152,6 +152,36 @@ describe('AuthService', () => {
       httpMock.expectOne(`${apiUrl}/logout`).flush({});
     });
 
+    it('should_clearStateAndRedirect_when_logoutCalledBeforeResponse', () => {
+      // Act
+      service.logout();
+
+      // Assert
+      expect(tokenStorageSpy.clear).toHaveBeenCalled();
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
+      httpMock.expectOne(`${apiUrl}/logout`).flush({});
+    });
+
+    it('should_cancelRefresh_when_logoutCalledWhileRefreshInProgress', () => {
+      // Arrange
+      let failure: unknown;
+      let waiterFailure: unknown;
+      service.refreshToken().subscribe({ error: (error) => (failure = error) });
+      service.refreshToken().subscribe({ error: (error) => (waiterFailure = error) });
+      const refreshReq = httpMock.expectOne(`${apiUrl}/refresh`);
+
+      // Act
+      service.logout();
+
+      // Assert - callers are released and the late response cannot re-create the session
+      expect(refreshReq.cancelled).toBeTrue();
+      expect(failure).toBeDefined();
+      expect(waiterFailure).toBeDefined();
+      expect(tokenStorageSpy.saveTokens).not.toHaveBeenCalled();
+      expect(tokenStorageSpy.markSessionActive).not.toHaveBeenCalled();
+      httpMock.expectOne(`${apiUrl}/logout`).flush({});
+    });
+
     it('should_clearState_when_logoutEndpointFails', fakeAsync(() => {
       // Act
       service.logout();
@@ -213,6 +243,27 @@ describe('AuthService', () => {
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
       expect(loggerSpy.error).toHaveBeenCalled();
     }));
+
+    [429, 500, 503].forEach((status) => {
+      it(`should_keepSession_when_refreshTokenFailsWith${status}WhileUserLoggedIn`, () => {
+        // Arrange - log in first
+        tokenStorageSpy.getCurrentUser.and.returnValue(mockUser);
+        tokenStorageSpy.getTimeUntilExpiration.and.returnValue(60000);
+        service.login({ username: 'admin', password: 'password' }).subscribe();
+        httpMock.expectOne(`${apiUrl}/login`).flush(mockAccessTokenResponse);
+
+        // Act
+        service.refreshToken().subscribe({ error: () => undefined });
+        httpMock
+          .expectOne(`${apiUrl}/refresh`)
+          .flush({ message: 'Error' }, { status, statusText: 'Error' });
+
+        // Assert
+        expect(tokenStorageSpy.clear).not.toHaveBeenCalled();
+        expect(routerSpy.navigate).not.toHaveBeenCalled();
+        expect(service.getCurrentUser()).toEqual(mockUser);
+      });
+    });
 
     it('should_clearSessionHint_when_refreshTokenFailsWith401', () => {
       // Act
@@ -330,6 +381,91 @@ describe('AuthService', () => {
       service.refreshToken().subscribe();
       httpMock.expectOne(`${apiUrl}/refresh`).flush(mockAccessTokenResponse);
     });
+  });
+
+  // ========== Scheduled Refresh Tests ==========
+
+  describe('scheduled refresh', () => {
+    const refreshUrl = `${apiUrl}/refresh`;
+
+    // Token valid for 15 minutes: the scheduled refresh starts after 14 minutes
+    function loginAndReachScheduledRefresh(): void {
+      tokenStorageSpy.getCurrentUser.and.returnValue(mockUser);
+      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(900000);
+      service.login({ username: 'admin', password: 'password' }).subscribe();
+      httpMock.expectOne(`${apiUrl}/login`).flush(mockAccessTokenResponse);
+      tick(840000);
+    }
+
+    function failRefresh(status: number): void {
+      httpMock.expectOne(refreshUrl).flush({ message: 'Error' }, { status, statusText: 'Error' });
+    }
+
+    it('should_retryAfterDelay_when_scheduledRefreshFailsWith503', fakeAsync(() => {
+      // Arrange
+      loginAndReachScheduledRefresh();
+
+      // Act
+      failRefresh(503);
+      tick(4999);
+      httpMock.expectNone(refreshUrl);
+      tick(1);
+      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(60000);
+      httpMock.expectOne(refreshUrl).flush(mockAccessTokenResponse);
+      tick(10000);
+
+      // Assert
+      httpMock.expectNone(refreshUrl);
+      expect(tokenStorageSpy.saveTokens).toHaveBeenCalledTimes(2);
+      expect(tokenStorageSpy.clear).not.toHaveBeenCalled();
+    }));
+
+    it('should_keepSessionAndStop_when_scheduledRefreshFailsThreeTimes', fakeAsync(() => {
+      // Arrange
+      loginAndReachScheduledRefresh();
+
+      // Act
+      failRefresh(503);
+      tick(5000);
+      failRefresh(503);
+      tick(5000);
+      failRefresh(503);
+      tick(60000);
+
+      // Assert
+      httpMock.expectNone(refreshUrl);
+      expect(service.getCurrentUser()).toEqual(mockUser);
+    }));
+
+    [401, 429].forEach((status) => {
+      it(`should_notRetry_when_scheduledRefreshFailsWith${status}`, fakeAsync(() => {
+        // Arrange
+        loginAndReachScheduledRefresh();
+
+        // Act
+        failRefresh(status);
+        tick(60000);
+
+        // Assert
+        httpMock.expectNone(refreshUrl);
+        expect(tokenStorageSpy.clear).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
+      }));
+    });
+
+    it('should_cancelRetry_when_logoutCalledDuringRetryDelay', fakeAsync(() => {
+      // Arrange
+      loginAndReachScheduledRefresh();
+      failRefresh(503);
+
+      // Act
+      service.logout();
+      httpMock.expectOne(`${apiUrl}/logout`).flush({});
+      tick(60000);
+
+      // Assert
+      httpMock.expectNone(refreshUrl);
+      expect(service.getCurrentUser()).toBeNull();
+    }));
   });
 
   // ========== Authentication State Tests ==========

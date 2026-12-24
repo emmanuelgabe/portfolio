@@ -17,6 +17,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -185,6 +186,20 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.message").isNotEmpty());
 
         verify(authService, times(1)).refreshToken("invalid-token");
+    }
+
+    @Test
+    void should_returnInternalServerError_when_refreshTokenCalledWithDatabaseUnavailable() throws Exception {
+        // Arrange
+        when(authService.refreshToken("refresh-token-uuid"))
+                .thenThrow(new DataAccessResourceFailureException("Connection refused"));
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/refresh")
+                        .cookie(new Cookie(REFRESH_TOKEN_COOKIE_NAME, "refresh-token-uuid")))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status", is(500)))
+                .andExpect(cookie().doesNotExist(REFRESH_TOKEN_COOKIE_NAME));
     }
 
     @Test
