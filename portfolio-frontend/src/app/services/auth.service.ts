@@ -1,8 +1,8 @@
-import { Injectable, inject } from '@angular/core';
+import { EnvironmentProviders, Injectable, inject, provideAppInitializer } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Observable, throwError, timer, Subscription, Subject, of } from 'rxjs';
-import { tap, catchError, switchMap, retry } from 'rxjs/operators';
+import { tap, catchError, switchMap, retry, timeout, finalize, map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { LoggerService } from './logger.service';
 import { TokenStorageService } from './token-storage.service';
@@ -29,6 +29,7 @@ export class AuthService {
 
   private readonly apiUrl = `${environment.apiUrl}/api/auth`;
   private readonly REFRESH_BUFFER_SECONDS = 60;
+  private readonly REFRESH_TIMEOUT_MS = 10000;
 
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
@@ -36,52 +37,32 @@ export class AuthService {
   private refreshTimerSubscription?: Subscription;
   private isRefreshing = false;
   private refreshSubject = new Subject<AccessTokenResponse>();
-  private sessionRestoreAttempted = false;
-
-  constructor() {
-    this.initializeAuthState();
-  }
 
   /**
-   * Initialize authentication state on service creation.
-   * If access token exists in memory and is valid, restore session.
-   * If no token in memory, attempt to restore via refresh token cookie.
+   * Restore the session via the HttpOnly refresh token cookie.
+   * Called once by an app initializer, before the initial navigation, so that guards
+   * see the restored session. Must not run from the constructor: the refresh request
+   * goes through jwtInterceptor, which injects this service (NG0200 circular DI).
+   * Never errors, so a failed restore cannot abort application bootstrap.
+   *
+   * @returns Observable that completes once the restore attempt is finished
    */
-  private initializeAuthState(): void {
-    const user = this.tokenStorage.getCurrentUser();
-
-    if (user && !this.tokenStorage.isTokenExpired()) {
-      // Token in memory is still valid
-      this.currentUserSubject.next(user);
-      this.scheduleTokenRefresh();
-      this.logger.info('[AUTH_INIT] Session restored from memory', { username: user.username });
-    } else if (this.tokenStorage.shouldAttemptSessionRestore()) {
-      // No token in memory - try to restore via refresh token cookie
-      this.logger.info('[AUTH_INIT] Attempting session restore via refresh token');
-      this.attemptSessionRestore();
-    } else {
+  restoreSession(): Observable<void> {
+    if (!this.tokenStorage.shouldAttemptSessionRestore()) {
       this.logger.debug('[AUTH_INIT] No session to restore');
+      return of(undefined);
     }
-  }
 
-  /**
-   * Attempt to restore session using refresh token from HttpOnly cookie.
-   * Called on app initialization when no access token is in memory.
-   */
-  private attemptSessionRestore(): void {
-    if (this.sessionRestoreAttempted) {
-      return;
-    }
-    this.sessionRestoreAttempted = true;
+    this.logger.info('[AUTH_INIT] Attempting session restore via refresh token');
 
-    this.refreshToken().subscribe({
-      next: () => {
-        this.logger.info('[AUTH_INIT] Session restored via refresh token');
-      },
-      error: () => {
-        this.logger.debug('[AUTH_INIT] No valid session to restore');
-      },
-    });
+    return this.refreshToken().pipe(
+      tap(() => this.logger.info('[AUTH_INIT] Session restored via refresh token')),
+      map(() => undefined),
+      catchError((error) => {
+        this.logger.warn('[AUTH_INIT] Session restore failed', { status: error.status });
+        return of(undefined);
+      })
+    );
   }
 
   /**
@@ -121,6 +102,7 @@ export class AuthService {
    */
   logout(): void {
     this.logger.info('[AUTH_LOGOUT] Logout initiated');
+    this.tokenStorage.clearSessionHint();
 
     this.http
       .post(
@@ -159,6 +141,7 @@ export class AuthService {
     }
 
     this.isRefreshing = true;
+    let settled = false;
     this.logger.debug('[AUTH_REFRESH] Refreshing access token');
 
     return this.http
@@ -170,8 +153,11 @@ export class AuthService {
         }
       )
       .pipe(
+        timeout(this.REFRESH_TIMEOUT_MS),
         tap((response) => {
+          settled = true;
           this.tokenStorage.saveTokens(response);
+          this.tokenStorage.markSessionActive();
           const user = this.tokenStorage.getCurrentUser();
           this.currentUserSubject.next(user);
 
@@ -185,6 +171,7 @@ export class AuthService {
           this.isRefreshing = false;
         }),
         catchError((error) => {
+          settled = true;
           this.logger.error('[AUTH_REFRESH] Token refresh failed', {
             status: error.status,
             message: error.message,
@@ -194,12 +181,28 @@ export class AuthService {
           this.refreshSubject = new Subject<AccessTokenResponse>();
           this.isRefreshing = false;
 
+          // Only a 401 means the refresh token is invalid; keep the hint on network
+          // errors, timeouts, 5xx and 429 (rate limit) so the next reload retries
+          if (error.status === 401) {
+            this.tokenStorage.clearSessionHint();
+          }
+
           // Clear state only if user is currently logged in
           // Skip clearing during initial silent restore (when no user is logged in yet)
           if (this.currentUserSubject.value !== null) {
             this.clearAuthenticationState();
           }
           return throwError(() => error);
+        }),
+        finalize(() => {
+          // Unsubscribed before completion (e.g. scheduled refresh cancelled):
+          // release waiting callers so later refreshes are not blocked.
+          // Checks this request only: isRefreshing may already belong to a newer one
+          if (!settled) {
+            this.refreshSubject.error(new Error('Token refresh cancelled'));
+            this.refreshSubject = new Subject<AccessTokenResponse>();
+            this.isRefreshing = false;
+          }
         })
       );
   }
@@ -242,6 +245,7 @@ export class AuthService {
    */
   private handleAuthenticationSuccess(response: AccessTokenResponse): void {
     this.tokenStorage.saveTokens(response);
+    this.tokenStorage.markSessionActive();
     const user = this.tokenStorage.getCurrentUser();
     this.currentUserSubject.next(user);
     this.scheduleTokenRefresh();
@@ -318,4 +322,13 @@ export class AuthService {
       this.logger.debug('[AUTH_SCHEDULE] Token refresh cancelled');
     }
   }
+}
+
+/**
+ * Restore the admin session before the initial navigation so that route guards see it.
+ *
+ * @returns Environment providers registering the session restore app initializer
+ */
+export function provideSessionRestore(): EnvironmentProviders {
+  return provideAppInitializer(() => inject(AuthService).restoreSession());
 }

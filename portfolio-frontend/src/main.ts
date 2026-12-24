@@ -17,6 +17,7 @@ import { routes } from './app/app.routes';
 import { jwtInterceptor } from './app/interceptors/jwt.interceptor';
 import { retryInterceptor } from './app/interceptors/retry.interceptor';
 import { loggingInterceptor } from './app/interceptors/logging.interceptor';
+import { provideSessionRestore } from './app/services/auth.service';
 import { environment } from './environments/environment';
 
 // Initialize Sentry before bootstrapping
@@ -76,6 +77,7 @@ bootstrapApplication(AppComponent, {
       deps: [Sentry.TraceService],
       multi: true,
     },
+    provideSessionRestore(),
   ],
 }).catch((err) => {
   console.error(err);
