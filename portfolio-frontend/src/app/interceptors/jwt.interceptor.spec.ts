@@ -152,6 +152,66 @@ describe('jwtInterceptor', () => {
       expect(authServiceSpy.logout).toHaveBeenCalled();
     });
 
+    it('should_loadPublicDataWithoutToken_when_refreshTokenFailsWith429', () => {
+      // Arrange
+      let result: unknown;
+      authServiceSpy.getToken.and.returnValue('expired-token');
+      authServiceSpy.refreshToken.and.returnValue(throwError(() => ({ status: 429 })));
+
+      // Act
+      httpClient.get('/api/projects').subscribe((response) => (result = response));
+      httpMock
+        .expectOne('/api/projects')
+        .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
+      const publicReq = httpMock.expectOne('/api/projects');
+      publicReq.flush([]);
+
+      // Assert
+      expect(publicReq.request.headers.has('Authorization')).toBeFalse();
+      expect(result).toEqual([]);
+      expect(authServiceSpy.logout).not.toHaveBeenCalled();
+    });
+
+    it('should_returnRefreshErrorWithoutLogout_when_refreshTokenFailsWith503OnAdminRequest', () => {
+      // Arrange
+      let failure: { status: number } | undefined;
+      authServiceSpy.getToken.and.returnValue('expired-token');
+      authServiceSpy.refreshToken.and.returnValue(throwError(() => ({ status: 503 })));
+
+      // Act
+      httpClient.get('/api/admin/projects').subscribe({ error: (error) => (failure = error) });
+      httpMock
+        .expectOne('/api/admin/projects')
+        .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
+      httpMock
+        .expectOne('/api/admin/projects')
+        .flush({ message: 'Forbidden' }, { status: 403, statusText: 'Forbidden' });
+
+      // Assert
+      expect(failure?.status).toBe(503);
+      expect(authServiceSpy.logout).not.toHaveBeenCalled();
+    });
+
+    it('should_returnErrorWithoutLogout_when_retriedRequestFailsAfterRefresh', () => {
+      // Arrange
+      let failure: { status: number } | undefined;
+      authServiceSpy.getToken.and.returnValue('mock-token');
+      authServiceSpy.refreshToken.and.returnValue(of(mockAccessTokenResponse));
+
+      // Act
+      httpClient.get('/api/admin/projects/9').subscribe({ error: (error) => (failure = error) });
+      httpMock
+        .expectOne('/api/admin/projects/9')
+        .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
+      httpMock
+        .expectOne('/api/admin/projects/9')
+        .flush({ message: 'Not found' }, { status: 404, statusText: 'Not Found' });
+
+      // Assert
+      expect(failure?.status).toBe(404);
+      expect(authServiceSpy.logout).not.toHaveBeenCalled();
+    });
+
     it('should_notRefreshToken_when_authEndpointFailsWith401', () => {
       // Arrange
       authServiceSpy.getToken.and.returnValue('mock-token');
@@ -194,6 +254,23 @@ describe('jwtInterceptor', () => {
 
       // Assert
       expect(authServiceSpy.refreshToken).toHaveBeenCalled();
+    });
+
+    it('should_notReplayRequestOrLogout_when_anonymousRequestFailsWith403AndRefreshFailsWith429', () => {
+      // Arrange
+      let failure: { status: number } | undefined;
+      tokenStorageSpy.isTokenExpired.and.returnValue(true);
+      authServiceSpy.refreshToken.and.returnValue(throwError(() => ({ status: 429 })));
+
+      // Act
+      httpClient.get('/api/admin/projects').subscribe({ error: (error) => (failure = error) });
+      httpMock
+        .expectOne('/api/admin/projects')
+        .flush({ message: 'Forbidden' }, { status: 403, statusText: 'Forbidden' });
+
+      // Assert - afterEach verifies that no second request was sent
+      expect(failure?.status).toBe(429);
+      expect(authServiceSpy.logout).not.toHaveBeenCalled();
     });
 
     it('should_notRefreshToken_when_requestFailsWith403AndTokenValid', () => {

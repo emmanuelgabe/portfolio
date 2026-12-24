@@ -1,6 +1,6 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, switchMap, throwError } from 'rxjs';
+import { catchError, map, of, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { LoggerService } from '../services/logger.service';
 import { TokenStorageService } from '../services/token-storage.service';
@@ -33,6 +33,54 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
     });
   }
 
+  /**
+   * Refresh the token, then retry the request once. Errors of the retried request are
+   * returned as they are: they say nothing about the session.
+   */
+  const refreshAndRetry = (originalError: HttpErrorResponse) => {
+    let temporaryError: unknown;
+
+    return authService.refreshToken().pipe(
+      map(() => authService.getToken()),
+      catchError((refreshError) => {
+        // Only a 401 means that the session is over
+        if (refreshError.status === 401) {
+          logger.error('[JWT_INTERCEPTOR] Refresh token rejected, redirecting to login', {
+            status: refreshError.status,
+            message: refreshError.message,
+          });
+          authService.logout();
+          return throwError(() => refreshError);
+        }
+
+        logger.warn('[JWT_INTERCEPTOR] Token refresh unavailable, keeping session', {
+          status: refreshError.status,
+          message: refreshError.message,
+        });
+        temporaryError = refreshError;
+        return of(null);
+      }),
+      switchMap((newToken) => {
+        if (newToken) {
+          logger.info('[JWT_INTERCEPTOR] Token refreshed, retrying request', { url: req.url });
+          return next(req.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } }));
+        }
+
+        if (temporaryError === undefined) {
+          logger.error('[JWT_INTERCEPTOR] No token after refresh');
+          return throwError(() => originalError);
+        }
+
+        // The backend rejects an expired token even on public endpoints: retry without it
+        // so that public pages keep working until a refresh succeeds
+        if (token) {
+          return next(req).pipe(catchError(() => throwError(() => temporaryError)));
+        }
+        return throwError(() => temporaryError);
+      })
+    );
+  };
+
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
       // Handle 401 Unauthorized errors
@@ -40,42 +88,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
         logger.warn('[JWT_INTERCEPTOR] 401 Unauthorized, attempting token refresh', {
           url: req.url,
         });
-
-        // Attempt to refresh token and retry request
-        return authService.refreshToken().pipe(
-          switchMap(() => {
-            // Get new token after refresh
-            const newToken = authService.getToken();
-
-            if (newToken) {
-              logger.info('[JWT_INTERCEPTOR] Token refreshed, retrying request', {
-                url: req.url,
-              });
-
-              // Clone original request with new token
-              const retryReq = req.clone({
-                setHeaders: {
-                  Authorization: `Bearer ${newToken}`,
-                },
-              });
-
-              return next(retryReq);
-            } else {
-              logger.error('[JWT_INTERCEPTOR] No token after refresh');
-              return throwError(() => error);
-            }
-          }),
-          catchError((refreshError) => {
-            // Refresh failed, logout user
-            logger.error('[JWT_INTERCEPTOR] Token refresh failed, redirecting to login', {
-              status: refreshError.status,
-              message: refreshError.message,
-            });
-
-            authService.logout();
-            return throwError(() => refreshError);
-          })
-        );
+        return refreshAndRetry(error);
       }
 
       // Handle 403 Forbidden errors - might be expired token
@@ -87,38 +100,12 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
         // Check if token is expired (backend might return 403 instead of 401)
         if (tokenStorage.isTokenExpired(0)) {
           logger.info('[JWT_INTERCEPTOR] Token is expired, attempting refresh despite 403');
-
-          // Attempt to refresh token and retry request
-          return authService.refreshToken().pipe(
-            switchMap(() => {
-              const newToken = authService.getToken();
-
-              if (newToken) {
-                logger.info('[JWT_INTERCEPTOR] Token refreshed after 403, retrying request', {
-                  url: req.url,
-                });
-
-                const retryReq = req.clone({
-                  setHeaders: {
-                    Authorization: `Bearer ${newToken}`,
-                  },
-                });
-
-                return next(retryReq);
-              }
-              return throwError(() => error);
-            }),
-            catchError((_refreshError) => {
-              logger.error('[JWT_INTERCEPTOR] Token refresh failed on 403 fallback');
-              authService.logout();
-              return throwError(() => error);
-            })
-          );
-        } else {
-          logger.warn('[JWT_INTERCEPTOR] 403 Forbidden - genuine permission issue', {
-            url: req.url,
-          });
+          return refreshAndRetry(error);
         }
+
+        logger.warn('[JWT_INTERCEPTOR] 403 Forbidden - genuine permission issue', {
+          url: req.url,
+        });
       }
 
       return throwError(() => error);

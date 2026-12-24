@@ -181,16 +181,15 @@ export class AuthService {
           this.refreshSubject = new Subject<AccessTokenResponse>();
           this.isRefreshing = false;
 
-          // Only a 401 means the refresh token is invalid; keep the hint on network
-          // errors, timeouts, 5xx and 429 (rate limit) so the next reload retries
+          // Only a 401 means the refresh token is invalid. Network errors, timeouts, 5xx and
+          // 429 (rate limit) are temporary: keep the session so that a later refresh restores it
           if (error.status === 401) {
             this.tokenStorage.clearSessionHint();
-          }
 
-          // Clear state only if user is currently logged in
-          // Skip clearing during initial silent restore (when no user is logged in yet)
-          if (this.currentUserSubject.value !== null) {
-            this.clearAuthenticationState();
+            // No user during the initial silent restore: nothing to clear, no redirect
+            if (this.currentUserSubject.value !== null) {
+              this.clearAuthenticationState();
+            }
           }
           return throwError(() => error);
         }),

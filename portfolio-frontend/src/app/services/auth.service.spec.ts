@@ -214,6 +214,27 @@ describe('AuthService', () => {
       expect(loggerSpy.error).toHaveBeenCalled();
     }));
 
+    [429, 500, 503].forEach((status) => {
+      it(`should_keepSession_when_refreshTokenFailsWith${status}WhileUserLoggedIn`, () => {
+        // Arrange - log in first
+        tokenStorageSpy.getCurrentUser.and.returnValue(mockUser);
+        tokenStorageSpy.getTimeUntilExpiration.and.returnValue(60000);
+        service.login({ username: 'admin', password: 'password' }).subscribe();
+        httpMock.expectOne(`${apiUrl}/login`).flush(mockAccessTokenResponse);
+
+        // Act
+        service.refreshToken().subscribe({ error: () => undefined });
+        httpMock
+          .expectOne(`${apiUrl}/refresh`)
+          .flush({ message: 'Error' }, { status, statusText: 'Error' });
+
+        // Assert
+        expect(tokenStorageSpy.clear).not.toHaveBeenCalled();
+        expect(routerSpy.navigate).not.toHaveBeenCalled();
+        expect(service.getCurrentUser()).toEqual(mockUser);
+      });
+    });
+
     it('should_clearSessionHint_when_refreshTokenFailsWith401', () => {
       // Act
       service.refreshToken().subscribe({ error: () => undefined });
