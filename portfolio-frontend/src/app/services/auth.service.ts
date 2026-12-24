@@ -2,7 +2,17 @@ import { EnvironmentProviders, Injectable, inject, provideAppInitializer } from 
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Observable, throwError, timer, Subscription, Subject, of } from 'rxjs';
-import { tap, catchError, switchMap, retry, timeout, finalize, map } from 'rxjs/operators';
+import {
+  tap,
+  catchError,
+  switchMap,
+  retry,
+  timeout,
+  finalize,
+  map,
+  takeUntil,
+  throwIfEmpty,
+} from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { LoggerService } from './logger.service';
 import { TokenStorageService } from './token-storage.service';
@@ -37,6 +47,7 @@ export class AuthService {
   private refreshTimerSubscription?: Subscription;
   private isRefreshing = false;
   private refreshSubject = new Subject<AccessTokenResponse>();
+  private readonly loggedOut$ = new Subject<void>();
 
   /**
    * Restore the session via the HttpOnly refresh token cookie.
@@ -98,11 +109,15 @@ export class AuthService {
 
   /**
    * Logout current user.
-   * Clears HttpOnly cookie via backend endpoint and local state.
+   * Clears local state immediately and cancels any refresh in progress, whose late response
+   * would otherwise re-create the session. The backend then revokes the refresh token and
+   * clears the HttpOnly cookie.
    */
   logout(): void {
     this.logger.info('[AUTH_LOGOUT] Logout initiated');
     this.tokenStorage.clearSessionHint();
+    this.clearAuthenticationState();
+    this.loggedOut$.next();
 
     this.http
       .post(
@@ -114,17 +129,14 @@ export class AuthService {
       )
       .pipe(
         catchError((error) => {
-          this.logger.warn('[AUTH_LOGOUT] Logout endpoint error (proceeding with local cleanup)', {
+          this.logger.warn('[AUTH_LOGOUT] Logout endpoint error (local state already cleared)', {
             status: error.status,
           });
           return of(null);
         })
       )
       .subscribe({
-        complete: () => {
-          this.clearAuthenticationState();
-          this.logger.info('[AUTH_LOGOUT] Logout completed');
-        },
+        complete: () => this.logger.info('[AUTH_LOGOUT] Logout completed'),
       });
   }
 
@@ -154,6 +166,8 @@ export class AuthService {
       )
       .pipe(
         timeout(this.REFRESH_TIMEOUT_MS),
+        takeUntil(this.loggedOut$),
+        throwIfEmpty(() => new Error('Token refresh cancelled by logout')),
         tap((response) => {
           settled = true;
           this.tokenStorage.saveTokens(response);

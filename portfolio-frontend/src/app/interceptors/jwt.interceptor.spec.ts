@@ -112,7 +112,7 @@ describe('jwtInterceptor', () => {
   describe('401 error handling', () => {
     it('should_refreshToken_when_requestFailsWith401', () => {
       // Arrange
-      authServiceSpy.getToken.and.returnValues('old-token', 'new-token');
+      authServiceSpy.getToken.and.returnValues('old-token', 'old-token', 'new-token');
       authServiceSpy.refreshToken.and.returnValue(of(mockAccessTokenResponse));
 
       // Act
@@ -212,6 +212,22 @@ describe('jwtInterceptor', () => {
       expect(authServiceSpy.logout).not.toHaveBeenCalled();
     });
 
+    it('should_notRefreshToken_when_requestFailsWith401AfterLogout', () => {
+      // Arrange
+      let failure: { status: number } | undefined;
+      authServiceSpy.getToken.and.returnValues('old-token', null);
+
+      // Act
+      httpClient.get('/api/admin/projects').subscribe({ error: (error) => (failure = error) });
+      httpMock
+        .expectOne('/api/admin/projects')
+        .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+
+      // Assert
+      expect(failure?.status).toBe(401);
+      expect(authServiceSpy.refreshToken).not.toHaveBeenCalled();
+    });
+
     it('should_notRefreshToken_when_authEndpointFailsWith401', () => {
       // Arrange
       authServiceSpy.getToken.and.returnValue('mock-token');
@@ -236,7 +252,7 @@ describe('jwtInterceptor', () => {
   describe('403 error handling', () => {
     it('should_refreshToken_when_requestFailsWith403AndTokenExpired', () => {
       // Arrange
-      authServiceSpy.getToken.and.returnValues('expired-token', 'new-token');
+      authServiceSpy.getToken.and.returnValues('expired-token', 'expired-token', 'new-token');
       tokenStorageSpy.isTokenExpired.and.returnValue(true);
       authServiceSpy.refreshToken.and.returnValue(of(mockAccessTokenResponse));
 
@@ -377,7 +393,7 @@ describe('jwtInterceptor', () => {
 
     it('should_logWarning_when_401ErrorReceived', () => {
       // Arrange
-      authServiceSpy.getToken.and.returnValues('old-token', 'new-token');
+      authServiceSpy.getToken.and.returnValues('old-token', 'old-token', 'new-token');
       authServiceSpy.refreshToken.and.returnValue(of(mockAccessTokenResponse));
 
       // Act

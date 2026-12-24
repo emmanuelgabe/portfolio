@@ -83,6 +83,11 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
+      // Logged out while the request was in flight: a refresh would re-create the session
+      if (token && authService.getToken() === null) {
+        return throwError(() => error);
+      }
+
       // Handle 401 Unauthorized errors
       if (error.status === 401 && !isAuthEndpoint) {
         logger.warn('[JWT_INTERCEPTOR] 401 Unauthorized, attempting token refresh', {

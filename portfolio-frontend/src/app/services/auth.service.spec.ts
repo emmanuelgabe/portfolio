@@ -152,6 +152,36 @@ describe('AuthService', () => {
       httpMock.expectOne(`${apiUrl}/logout`).flush({});
     });
 
+    it('should_clearStateAndRedirect_when_logoutCalledBeforeResponse', () => {
+      // Act
+      service.logout();
+
+      // Assert
+      expect(tokenStorageSpy.clear).toHaveBeenCalled();
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
+      httpMock.expectOne(`${apiUrl}/logout`).flush({});
+    });
+
+    it('should_cancelRefresh_when_logoutCalledWhileRefreshInProgress', () => {
+      // Arrange
+      let failure: unknown;
+      let waiterFailure: unknown;
+      service.refreshToken().subscribe({ error: (error) => (failure = error) });
+      service.refreshToken().subscribe({ error: (error) => (waiterFailure = error) });
+      const refreshReq = httpMock.expectOne(`${apiUrl}/refresh`);
+
+      // Act
+      service.logout();
+
+      // Assert - callers are released and the late response cannot re-create the session
+      expect(refreshReq.cancelled).toBeTrue();
+      expect(failure).toBeDefined();
+      expect(waiterFailure).toBeDefined();
+      expect(tokenStorageSpy.saveTokens).not.toHaveBeenCalled();
+      expect(tokenStorageSpy.markSessionActive).not.toHaveBeenCalled();
+      httpMock.expectOne(`${apiUrl}/logout`).flush({});
+    });
+
     it('should_clearState_when_logoutEndpointFails', fakeAsync(() => {
       // Act
       service.logout();
