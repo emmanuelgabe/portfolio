@@ -262,7 +262,7 @@ export class AuthService {
     // Don't redirect to login if in demo mode
     const currentUrl = this.router.url;
     if (!currentUrl.startsWith('/admindemo')) {
-      this.router.navigate(['/login']);
+      void this.router.navigate(['/login']);
     }
   }
 
