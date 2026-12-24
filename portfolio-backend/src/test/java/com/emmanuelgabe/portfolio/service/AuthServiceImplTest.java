@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -193,7 +194,7 @@ class AuthServiceImplTest {
     void should_throwInvalidTokenException_when_refreshTokenCalledWithInvalidToken() {
         // Arrange
         when(refreshTokenService.findByToken("invalid-token"))
-                .thenThrow(new RuntimeException("Refresh token not found"));
+                .thenThrow(new InvalidTokenException("Refresh token not found"));
 
         // Act & Assert
         assertThatThrownBy(() -> authService.refreshToken("invalid-token"))
@@ -209,7 +210,7 @@ class AuthServiceImplTest {
         when(refreshTokenService.findByToken("expired-token"))
                 .thenReturn(testRefreshToken);
         when(refreshTokenService.verifyExpiration(testRefreshToken))
-                .thenThrow(new RuntimeException("Refresh token was expired"));
+                .thenThrow(new InvalidTokenException("Refresh token was expired"));
 
         // Act & Assert
         assertThatThrownBy(() -> authService.refreshToken("expired-token"))
@@ -218,6 +219,18 @@ class AuthServiceImplTest {
 
         verify(refreshTokenService, times(1)).findByToken("expired-token");
         verify(refreshTokenService, times(1)).verifyExpiration(testRefreshToken);
+    }
+
+    @Test
+    void should_propagateException_when_refreshTokenCalledWithDatabaseUnavailable() {
+        // Arrange
+        DataAccessResourceFailureException failure =
+                new DataAccessResourceFailureException("Connection refused");
+        when(refreshTokenService.findByToken("refresh-token-uuid")).thenThrow(failure);
+
+        // Act & Assert
+        assertThatThrownBy(() -> authService.refreshToken("refresh-token-uuid"))
+                .isSameAs(failure);
     }
 
     @Test
@@ -237,7 +250,7 @@ class AuthServiceImplTest {
     void should_throwInvalidTokenException_when_logoutCalledWithInvalidToken() {
         // Arrange
         when(refreshTokenService.findByToken("invalid-token"))
-                .thenThrow(new RuntimeException("Refresh token not found"));
+                .thenThrow(new InvalidTokenException("Refresh token not found"));
 
         // Act & Assert
         assertThatThrownBy(() -> authService.logout("invalid-token"))

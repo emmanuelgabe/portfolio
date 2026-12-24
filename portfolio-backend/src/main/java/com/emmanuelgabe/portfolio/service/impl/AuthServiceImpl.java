@@ -122,7 +122,7 @@ public class AuthServiceImpl implements AuthService {
 
             return response;
 
-        } catch (RuntimeException ex) {
+        } catch (InvalidTokenException ex) {
             log.warn("[AUTH_REFRESH] Token refresh failed - error={}", ex.getMessage());
             throw new InvalidTokenException("Invalid or expired refresh token");
         }

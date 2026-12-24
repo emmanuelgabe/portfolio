@@ -2,6 +2,7 @@ package com.emmanuelgabe.portfolio.service.impl;
 
 import com.emmanuelgabe.portfolio.entity.RefreshToken;
 import com.emmanuelgabe.portfolio.entity.User;
+import com.emmanuelgabe.portfolio.exception.InvalidTokenException;
 import com.emmanuelgabe.portfolio.repository.RefreshTokenRepository;
 import com.emmanuelgabe.portfolio.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,8 @@ import java.util.UUID;
 @Transactional
 @RequiredArgsConstructor
 public class RefreshTokenServiceImpl implements RefreshTokenService {
+
+    private static final int LOGGED_TOKEN_PREFIX_LENGTH = 8;
 
     private final RefreshTokenRepository refreshTokenRepository;
 
@@ -50,12 +53,12 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Override
     @Transactional(readOnly = true)
     public RefreshToken findByToken(String token) {
-        log.debug("[FIND_REFRESH_TOKEN] Finding refresh token - token={}...", token.substring(0, 8));
+        log.debug("[FIND_REFRESH_TOKEN] Finding refresh token - token={}...", abbreviate(token));
 
         return refreshTokenRepository.findByToken(token)
                 .orElseThrow(() -> {
-                    log.warn("[FIND_REFRESH_TOKEN] Refresh token not found - token={}...", token.substring(0, 8));
-                    return new RuntimeException("Refresh token not found");
+                    log.warn("[FIND_REFRESH_TOKEN] Refresh token not found - token={}...", abbreviate(token));
+                    return new InvalidTokenException("Refresh token not found");
                 });
     }
 
@@ -66,14 +69,14 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
         if (token.isRevoked()) {
             log.warn("[VERIFY_REFRESH_TOKEN] Refresh token is revoked - userId={}", token.getUser().getId());
-            throw new RuntimeException("Refresh token was revoked");
+            throw new InvalidTokenException("Refresh token was revoked");
         }
 
         if (token.isExpired()) {
             log.warn("[VERIFY_REFRESH_TOKEN] Refresh token is expired - userId={}, expiryDate={}",
                     token.getUser().getId(), token.getExpiryDate());
             refreshTokenRepository.delete(token);
-            throw new RuntimeException("Refresh token was expired. Please make a new login request");
+            throw new InvalidTokenException("Refresh token was expired. Please make a new login request");
         }
 
         log.debug("[VERIFY_REFRESH_TOKEN] Refresh token is valid - userId={}", token.getUser().getId());
@@ -82,7 +85,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
 
     @Override
     public void revokeToken(String token) {
-        log.debug("[REVOKE_TOKEN] Revoking refresh token - token={}...", token.substring(0, 8));
+        log.debug("[REVOKE_TOKEN] Revoking refresh token - token={}...", abbreviate(token));
 
         RefreshToken refreshToken = findByToken(token);
         refreshToken.revoke();
@@ -109,5 +112,13 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         refreshTokenRepository.deleteExpiredTokens(LocalDateTime.now());
 
         log.info("[CLEANUP_TOKENS] Expired tokens deleted");
+    }
+
+    /**
+     * Shorten a token for logging. The value comes from a client cookie, so it can be
+     * shorter than the logged prefix.
+     */
+    private static String abbreviate(String token) {
+        return token.substring(0, Math.min(token.length(), LOGGED_TOKEN_PREFIX_LENGTH));
     }
 }

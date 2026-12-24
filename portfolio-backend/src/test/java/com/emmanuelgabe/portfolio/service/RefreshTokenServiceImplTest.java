@@ -3,6 +3,7 @@ package com.emmanuelgabe.portfolio.service;
 import com.emmanuelgabe.portfolio.entity.RefreshToken;
 import com.emmanuelgabe.portfolio.entity.User;
 import com.emmanuelgabe.portfolio.entity.UserRole;
+import com.emmanuelgabe.portfolio.exception.InvalidTokenException;
 import com.emmanuelgabe.portfolio.repository.RefreshTokenRepository;
 import com.emmanuelgabe.portfolio.service.impl.RefreshTokenServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -111,10 +112,21 @@ class RefreshTokenServiceImplTest {
 
         // Act & Assert
         assertThatThrownBy(() -> refreshTokenService.findByToken("non-existent-token"))
-                .isInstanceOf(RuntimeException.class)
+                .isInstanceOf(InvalidTokenException.class)
                 .hasMessage("Refresh token not found");
 
         verify(refreshTokenRepository, times(1)).findByToken("non-existent-token");
+    }
+
+    @Test
+    void should_throwInvalidTokenException_when_findByTokenCalledWithTokenShorterThanLoggedPrefix() {
+        // Arrange
+        when(refreshTokenRepository.findByToken("abc")).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> refreshTokenService.findByToken("abc"))
+                .isInstanceOf(InvalidTokenException.class)
+                .hasMessage("Refresh token not found");
     }
 
     @Test
@@ -139,7 +151,7 @@ class RefreshTokenServiceImplTest {
 
         // Act & Assert
         assertThatThrownBy(() -> refreshTokenService.verifyExpiration(testRefreshToken))
-                .isInstanceOf(RuntimeException.class)
+                .isInstanceOf(InvalidTokenException.class)
                 .hasMessage("Refresh token was expired. Please make a new login request");
 
         verify(refreshTokenRepository, times(1)).delete(testRefreshToken);
@@ -153,7 +165,7 @@ class RefreshTokenServiceImplTest {
 
         // Act & Assert
         assertThatThrownBy(() -> refreshTokenService.verifyExpiration(testRefreshToken))
-                .isInstanceOf(RuntimeException.class)
+                .isInstanceOf(InvalidTokenException.class)
                 .hasMessage("Refresh token was revoked");
     }
 
@@ -182,7 +194,7 @@ class RefreshTokenServiceImplTest {
 
         // Act & Assert
         assertThatThrownBy(() -> refreshTokenService.revokeToken("non-existent-token"))
-                .isInstanceOf(RuntimeException.class)
+                .isInstanceOf(InvalidTokenException.class)
                 .hasMessage("Refresh token not found");
 
         verify(refreshTokenRepository, times(1)).findByToken("non-existent-token");
