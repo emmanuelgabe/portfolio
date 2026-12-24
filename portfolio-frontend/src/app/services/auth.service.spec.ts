@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, tick, discardPeriodicTasks } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -43,6 +43,8 @@ describe('AuthService', () => {
       'hasValidToken',
       'shouldAttemptSessionRestore',
       'clear',
+      'markSessionActive',
+      'clearSessionHint',
     ]);
 
     // Default mock behavior - no existing session
@@ -94,6 +96,7 @@ describe('AuthService', () => {
       service.login(credentials).subscribe((response) => {
         expect(response).toEqual(mockAccessTokenResponse);
         expect(tokenStorageSpy.saveTokens).toHaveBeenCalledWith(mockAccessTokenResponse);
+        expect(tokenStorageSpy.markSessionActive).toHaveBeenCalled();
       });
 
       const req = httpMock.expectOne(`${apiUrl}/login`);
@@ -140,6 +143,15 @@ describe('AuthService', () => {
       expect(tokenStorageSpy.clear).toHaveBeenCalled();
     }));
 
+    it('should_clearSessionHint_when_logoutCalledBeforeResponse', () => {
+      // Act
+      service.logout();
+
+      // Assert
+      expect(tokenStorageSpy.clearSessionHint).toHaveBeenCalled();
+      httpMock.expectOne(`${apiUrl}/logout`).flush({});
+    });
+
     it('should_clearState_when_logoutEndpointFails', fakeAsync(() => {
       // Act
       service.logout();
@@ -175,40 +187,15 @@ describe('AuthService', () => {
 
       // Assert
       expect(tokenStorageSpy.saveTokens).toHaveBeenCalledWith(mockAccessTokenResponse);
+      expect(tokenStorageSpy.markSessionActive).toHaveBeenCalled();
     });
 
     it('should_clearState_when_refreshTokenFailsWhileUserLoggedIn', fakeAsync(() => {
-      // Arrange - simulate logged in state
-      TestBed.resetTestingModule();
-      tokenStorageSpy = jasmine.createSpyObj('TokenStorageService', [
-        'saveTokens',
-        'getAccessToken',
-        'getCurrentUser',
-        'isTokenExpired',
-        'getTimeUntilExpiration',
-        'hasValidToken',
-        'shouldAttemptSessionRestore',
-        'clear',
-      ]);
+      // Arrange - log in first
       tokenStorageSpy.getCurrentUser.and.returnValue(mockUser);
-      tokenStorageSpy.isTokenExpired.and.returnValue(false);
-      tokenStorageSpy.hasValidToken.and.returnValue(true);
-      tokenStorageSpy.shouldAttemptSessionRestore.and.returnValue(false);
-      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(900000);
-
-      TestBed.configureTestingModule({
-        providers: [
-          provideHttpClient(),
-          provideHttpClientTesting(),
-          { provide: Router, useValue: routerSpy },
-          { provide: LoggerService, useValue: loggerSpy },
-          { provide: TokenStorageService, useValue: tokenStorageSpy },
-        ],
-      });
-
-      service = TestBed.inject(AuthService);
-      httpMock = TestBed.inject(HttpTestingController);
-      tick();
+      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(60000);
+      service.login({ username: 'admin', password: 'password' }).subscribe();
+      httpMock.expectOne(`${apiUrl}/login`).flush(mockAccessTokenResponse);
 
       // Act
       service.refreshToken().subscribe({
@@ -223,11 +210,126 @@ describe('AuthService', () => {
 
       // Assert
       expect(tokenStorageSpy.clear).toHaveBeenCalled();
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
       expect(loggerSpy.error).toHaveBeenCalled();
-
-      // Clean up periodic timers from the scheduled token refresh
-      discardPeriodicTasks();
     }));
+
+    it('should_clearSessionHint_when_refreshTokenFailsWith401', () => {
+      // Act
+      service.refreshToken().subscribe({ error: () => undefined });
+      httpMock
+        .expectOne(`${apiUrl}/refresh`)
+        .flush({ message: 'Invalid refresh token' }, { status: 401, statusText: 'Unauthorized' });
+
+      // Assert
+      expect(tokenStorageSpy.clearSessionHint).toHaveBeenCalled();
+    });
+
+    it('should_keepSessionHint_when_refreshTokenFailsWith429', () => {
+      // Act
+      service.refreshToken().subscribe({ error: () => undefined });
+      httpMock
+        .expectOne(`${apiUrl}/refresh`)
+        .flush({ message: 'Too many requests' }, { status: 429, statusText: 'Too Many Requests' });
+
+      // Assert
+      expect(tokenStorageSpy.clearSessionHint).not.toHaveBeenCalled();
+    });
+
+    it('should_keepSessionHint_when_refreshTokenFailsWithNetworkError', () => {
+      // Act
+      service.refreshToken().subscribe({ error: () => undefined });
+      httpMock.expectOne(`${apiUrl}/refresh`).error(new ProgressEvent('error'));
+
+      // Assert
+      expect(tokenStorageSpy.clearSessionHint).not.toHaveBeenCalled();
+    });
+
+    it('should_failAndReleaseLock_when_refreshTokenTimesOut', fakeAsync(() => {
+      // Arrange
+      let failure: unknown;
+      service.refreshToken().subscribe({ error: (error) => (failure = error) });
+      const timedOutReq = httpMock.expectOne(`${apiUrl}/refresh`);
+
+      // Act
+      tick(10000);
+
+      // Assert
+      expect(failure).toBeDefined();
+      expect(timedOutReq.cancelled).toBeTrue();
+      expect(tokenStorageSpy.clearSessionHint).not.toHaveBeenCalled();
+
+      service.refreshToken().subscribe();
+      httpMock.expectOne(`${apiUrl}/refresh`).flush(mockAccessTokenResponse);
+    }));
+
+    it('should_keepNewRefreshLocked_when_refreshTokenCalledFromErrorHandler', () => {
+      // Arrange - start a new refresh synchronously from the failure of the first one
+      let waiterResponse: AccessTokenResponse | undefined;
+      let waiterFailure: unknown;
+      service.refreshToken().subscribe({
+        error: () => {
+          service.refreshToken().subscribe();
+          service.refreshToken().subscribe({
+            next: (response) => (waiterResponse = response),
+            error: (error) => (waiterFailure = error),
+          });
+        },
+      });
+
+      // Act
+      httpMock
+        .expectOne(`${apiUrl}/refresh`)
+        .flush({ message: 'Error' }, { status: 500, statusText: 'Server Error' });
+      httpMock.expectOne(`${apiUrl}/refresh`).flush(mockAccessTokenResponse);
+
+      // Assert
+      expect(waiterFailure).toBeUndefined();
+      expect(waiterResponse).toEqual(mockAccessTokenResponse);
+    });
+
+    it('should_notifyWaitingCallers_when_scheduledRefreshSucceeds', fakeAsync(() => {
+      // Arrange - log in, then let the scheduled refresh start
+      tokenStorageSpy.getCurrentUser.and.returnValue(mockUser);
+      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(900000);
+      service.login({ username: 'admin', password: 'password' }).subscribe();
+      httpMock.expectOne(`${apiUrl}/login`).flush(mockAccessTokenResponse);
+      tick(840000);
+      const scheduledReq = httpMock.expectOne(`${apiUrl}/refresh`);
+
+      let waiterResponse: AccessTokenResponse | undefined;
+      let waiterFailure: unknown;
+      service.refreshToken().subscribe({
+        next: (response) => (waiterResponse = response),
+        error: (error) => (waiterFailure = error),
+      });
+
+      // Act
+      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(60000);
+      scheduledReq.flush(mockAccessTokenResponse);
+
+      // Assert - rescheduling must not be mistaken for a cancelled refresh
+      expect(waiterFailure).toBeUndefined();
+      expect(waiterResponse).toEqual(mockAccessTokenResponse);
+    }));
+
+    it('should_releaseLock_when_refreshTokenUnsubscribedBeforeResponse', () => {
+      // Arrange
+      let waiterFailure: unknown;
+      const subscription = service.refreshToken().subscribe();
+      service.refreshToken().subscribe({ error: (error) => (waiterFailure = error) });
+      const cancelledReq = httpMock.expectOne(`${apiUrl}/refresh`);
+
+      // Act
+      subscription.unsubscribe();
+
+      // Assert - waiting callers are released and a new refresh can start
+      expect(cancelledReq.cancelled).toBeTrue();
+      expect(waiterFailure).toBeDefined();
+
+      service.refreshToken().subscribe();
+      httpMock.expectOne(`${apiUrl}/refresh`).flush(mockAccessTokenResponse);
+    });
   });
 
   // ========== Authentication State Tests ==========
@@ -288,80 +390,62 @@ describe('AuthService', () => {
     });
   });
 
-  // ========== Session Initialization Tests ==========
+  // ========== Session Restore Tests ==========
 
-  describe('session initialization', () => {
-    it('should_restoreSession_when_initCalledWithValidTokenInMemory', () => {
+  describe('restoreSession', () => {
+    it('should_completeWithoutRequest_when_restoreSessionCalledWithNoSessionHint', () => {
       // Arrange
-      tokenStorageSpy.getCurrentUser.and.returnValue(mockUser);
-      tokenStorageSpy.isTokenExpired.and.returnValue(false);
-      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(900000);
       tokenStorageSpy.shouldAttemptSessionRestore.and.returnValue(false);
+      let completed = false;
 
-      // Act - Create new service instance with restored session
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          provideHttpClient(),
-          provideHttpClientTesting(),
-          { provide: Router, useValue: routerSpy },
-          { provide: LoggerService, useValue: loggerSpy },
-          { provide: TokenStorageService, useValue: tokenStorageSpy },
-        ],
-      });
-
-      const newService = TestBed.inject(AuthService);
+      // Act
+      service.restoreSession().subscribe({ complete: () => (completed = true) });
 
       // Assert
-      expect(loggerSpy.info).toHaveBeenCalledWith('[AUTH_INIT] Session restored from memory', {
-        username: 'admin',
-      });
-      expect(newService).toBeTruthy();
+      expect(completed).toBeTrue();
+      httpMock.expectNone(`${apiUrl}/refresh`);
     });
 
-    it('should_attemptRefresh_when_initCalledWithNoTokenInMemory', fakeAsync(() => {
+    it('should_restoreSession_when_restoreSessionCalledWithSessionHint', () => {
       // Arrange
-      tokenStorageSpy.getCurrentUser.and.returnValue(null);
-      tokenStorageSpy.isTokenExpired.and.returnValue(true);
       tokenStorageSpy.shouldAttemptSessionRestore.and.returnValue(true);
-      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(900000);
+      tokenStorageSpy.getTimeUntilExpiration.and.returnValue(60000);
+      let completed = false;
 
-      // Act - Create new service instance
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          provideHttpClient(),
-          provideHttpClientTesting(),
-          { provide: Router, useValue: routerSpy },
-          { provide: LoggerService, useValue: loggerSpy },
-          { provide: TokenStorageService, useValue: tokenStorageSpy },
-        ],
-      });
-
-      const localHttpMock = TestBed.inject(HttpTestingController);
-      TestBed.inject(AuthService);
-      tick();
-
-      // Assert - refresh endpoint should be called
-      expect(loggerSpy.info).toHaveBeenCalledWith(
-        '[AUTH_INIT] Attempting session restore via refresh token'
-      );
-
-      // Handle the refresh request - return user after successful refresh
+      // Act
+      service.restoreSession().subscribe({ complete: () => (completed = true) });
       tokenStorageSpy.getCurrentUser.and.returnValue(mockUser);
-      const req = localHttpMock.expectOne(`${apiUrl}/refresh`);
+      const req = httpMock.expectOne(`${apiUrl}/refresh`);
       expect(req.request.withCredentials).toBeTrue();
       req.flush(mockAccessTokenResponse);
-      tick();
 
+      // Assert
+      expect(completed).toBeTrue();
+      expect(service.getCurrentUser()).toEqual(mockUser);
       expect(loggerSpy.info).toHaveBeenCalledWith('[AUTH_INIT] Session restored via refresh token');
+    });
 
-      // Clean up periodic timers from the scheduled token refresh
-      discardPeriodicTasks();
+    it('should_completeWithoutErrorOrRedirect_when_restoreSessionFails', () => {
+      // Arrange
+      tokenStorageSpy.shouldAttemptSessionRestore.and.returnValue(true);
+      let completed = false;
+      let failed = false;
 
-      // Verify no pending requests in local httpMock
-      localHttpMock.verify();
-    }));
+      // Act
+      service.restoreSession().subscribe({
+        complete: () => (completed = true),
+        error: () => (failed = true),
+      });
+      httpMock
+        .expectOne(`${apiUrl}/refresh`)
+        .flush({ message: 'Invalid refresh token' }, { status: 401, statusText: 'Unauthorized' });
+
+      // Assert
+      expect(completed).toBeTrue();
+      expect(failed).toBeFalse();
+      expect(tokenStorageSpy.clearSessionHint).toHaveBeenCalled();
+      expect(routerSpy.navigate).not.toHaveBeenCalled();
+    });
   });
 
   // ========== Observable Tests ==========

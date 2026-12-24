@@ -13,14 +13,21 @@ import { LoggerService } from './logger.service';
  * - Access token in memory is lost on page refresh but has short lifetime (15 min)
  * - Refresh token in HttpOnly cookie cannot be accessed by JavaScript
  * - Session can be restored via /api/auth/refresh which reads the cookie
+ *
+ * A non-secret session hint is kept in localStorage so that a restore is only
+ * attempted when a session existed in this browser. Without it, every public
+ * visitor would call /api/auth/refresh on each page load and consume the
+ * per-IP refresh quota. The hint never contains token material.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class TokenStorageService {
+  private static readonly SESSION_HINT_KEY = 'portfolio.sessionHint';
+
   private readonly logger = inject(LoggerService);
 
-  // In-memory storage only - NOT localStorage/sessionStorage
+  // Token data is kept in memory only - never in localStorage/sessionStorage
   private accessToken: string | null = null;
   private expiresAt: number | null = null;
   private username: string | null = null;
@@ -149,17 +156,46 @@ export class TokenStorageService {
   }
 
   /**
-   * Check if there might be a valid session (refresh token cookie).
-   * Since we can't read HttpOnly cookies, we return true to trigger
-   * a refresh attempt if no access token is in memory.
+   * Record that a session exists in this browser (non-secret hint).
+   */
+  markSessionActive(): void {
+    try {
+      localStorage.setItem(TokenStorageService.SESSION_HINT_KEY, '1');
+    } catch {
+      this.logger.warn('[AUTH] Session hint could not be stored');
+    }
+  }
+
+  /**
+   * Remove the session hint. Called on logout and when the backend rejects the refresh token.
+   */
+  clearSessionHint(): void {
+    try {
+      localStorage.removeItem(TokenStorageService.SESSION_HINT_KEY);
+    } catch {
+      this.logger.warn('[AUTH] Session hint could not be removed');
+    }
+  }
+
+  /**
+   * Check if a session restore via the HttpOnly refresh token cookie should be attempted.
+   * The cookie itself cannot be read from JavaScript, so the session hint is used instead.
    *
-   * @returns True if a session restore should be attempted
+   * @returns True if no access token is in memory and a session existed in this browser
    */
   shouldAttemptSessionRestore(): boolean {
-    const shouldRestore = this.accessToken === null;
+    const shouldRestore = this.accessToken === null && this.hasSessionHint();
     if (shouldRestore) {
       this.logger.debug('[AUTH] No access token in memory, session restore recommended');
     }
     return shouldRestore;
+  }
+
+  private hasSessionHint(): boolean {
+    try {
+      return localStorage.getItem(TokenStorageService.SESSION_HINT_KEY) !== null;
+    } catch {
+      return false;
+    }
   }
 }
