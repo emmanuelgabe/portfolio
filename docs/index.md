@@ -24,7 +24,7 @@ Welcome to the Portfolio project documentation. This documentation covers all as
 ### Prerequisites
 
 - Java 21 LTS
-- Node.js 20 LTS
+- Node.js 24 LTS
 - Docker Desktop
 - PostgreSQL 15+
 

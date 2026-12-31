@@ -125,7 +125,7 @@ cd portfolio-frontend && npm list
 - **Docker Compose** - Multi-container orchestration
 
 **Base Images (Alpine for minimal size):**
-- `node:20-alpine` - Frontend build
+- `node:24-alpine` - Frontend build
 - `nginx:alpine` - Frontend runtime, reverse proxy
 - `eclipse-temurin:21-jdk-alpine` - Backend build
 - `eclipse-temurin:21-jre-alpine` - Backend runtime

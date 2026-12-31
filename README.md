@@ -63,7 +63,7 @@ flowchart TB
     end
 
     subgraph Application["Application Layer"]
-        FE["Angular 18<br/>Frontend"]
+        FE["Angular 19<br/>Frontend"]
         BE["Spring Boot 4<br/>Backend"]
     end
 
@@ -189,11 +189,11 @@ flowchart TB
 [sonar-url]: https://sonarcloud.io/summary/new_code?id=emmanuelgabe_portfolio
 
 <!-- Tech Stack Badges -->
-[angular-badge]: https://img.shields.io/badge/Angular-18%20LTS-DD0031?logo=angular&logoColor=white
+[angular-badge]: https://img.shields.io/badge/Angular-19-DD0031?logo=angular&logoColor=white
 [ts-badge]: https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white
-[bootstrap-badge]: https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?logo=bootstrap&logoColor=white
+[bootstrap-badge]: https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white
 [rxjs-badge]: https://img.shields.io/badge/RxJS-B7178C?logo=reactivex&logoColor=white
-[spring-badge]: https://img.shields.io/badge/Spring%20Boot-3.5.5-brightgreen?logo=springboot&logoColor=white
+[spring-badge]: https://img.shields.io/badge/Spring%20Boot-4.2-brightgreen?logo=springboot&logoColor=white
 [java-badge]: https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white
 [security-badge]: https://img.shields.io/badge/Spring%20Security-6DB33F?logo=springsecurity&logoColor=white
 [jpa-badge]: https://img.shields.io/badge/Spring%20Data%20JPA-6DB33F?logo=spring&logoColor=white
@@ -205,7 +205,7 @@ flowchart TB
 [kafka-badge]: https://img.shields.io/badge/Apache%20Kafka-231F20?logo=apachekafka&logoColor=white
 [graphql-badge]: https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white
 [resilience4j-badge]: https://img.shields.io/badge/Resilience4j-Circuit%20Breaker-00B4AB
-[spring-ai-badge]: https://img.shields.io/badge/Spring%20AI-1.0-6DB33F?logo=spring&logoColor=white
+[spring-ai-badge]: https://img.shields.io/badge/Spring%20AI-2.1-6DB33F?logo=spring&logoColor=white
 [elasticsearch-badge]: https://img.shields.io/badge/Elasticsearch-005571?logo=elasticsearch&logoColor=white
 [postgres-badge]: https://img.shields.io/badge/PostgreSQL-17-316192?logo=postgresql&logoColor=white
 [docker-badge]: https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white

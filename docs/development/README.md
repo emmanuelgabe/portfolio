@@ -44,7 +44,7 @@ This section documents development processes, conventions, and best practices fo
 ### 3.1 Prerequisites
 
 - Java 21 LTS
-- Node.js 20 LTS
+- Node.js 24 LTS
 - Docker Desktop
 - PostgreSQL 17+ (or use Docker)
 

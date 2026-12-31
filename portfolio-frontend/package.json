@@ -19,8 +19,8 @@
   },
   "private": true,
   "engines": {
-    "node": ">=20.0.0 <21.0.0",
-    "npm": ">=10.0.0"
+    "node": ">=24.15.0 <25.0.0",
+    "npm": ">=11.0.0"
   },
   "dependencies": {
     "@angular/animations": "^19.2.16",
@@ -61,7 +61,7 @@
     "@angular/compiler-cli": "^19.2.16",
     "@types/dompurify": "^3.0.5",
     "@types/jasmine": "^5.1.12",
-    "@types/node": "^20.11.0",
+    "@types/node": "^24.19.5",
     "@types/prismjs": "^1.26.5",
     "@typescript-eslint/eslint-plugin": "^8.18.2",
     "@typescript-eslint/parser": "^8.18.2",
