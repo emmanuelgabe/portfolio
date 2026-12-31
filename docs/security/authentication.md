@@ -19,7 +19,7 @@ The Portfolio application uses **stateless JWT (JSON Web Tokens)** authenticatio
 **Technology Stack**:
 - **Backend**: Spring Security 6.x + JJWT library
 - **Frontend**: Angular 18 with HTTP interceptors
-- **Storage**: Database for refresh tokens, localStorage for client tokens
+- **Storage**: Database and HttpOnly cookie for refresh tokens, browser memory for access tokens
 
 **Key Features**:
 - Stateless authentication (no server-side sessions)
@@ -34,7 +34,7 @@ The Portfolio application uses **stateless JWT (JSON Web Tokens)** authenticatio
 
 ### Token Types
 
-The system uses two types of JWT tokens:
+The system uses two types of tokens:
 
 #### Access Token
 
@@ -42,7 +42,7 @@ The system uses two types of JWT tokens:
 
 **Characteristics**:
 - **Validity**: 15 minutes
-- **Storage**: Client-side only (localStorage)
+- **Storage**: Browser memory only, lost on page reload and restored by a refresh
 - **Usage**: Included in `Authorization` header for all protected requests
 - **Cannot be revoked**: Stateless design, valid until expiration
 
@@ -80,32 +80,13 @@ The system uses two types of JWT tokens:
 
 **Characteristics**:
 - **Validity**: 7 days
-- **Storage**: Client-side (localStorage) + Database
+- **Storage**: HttpOnly cookie (`refresh_token`, not readable from JavaScript) + Database
 - **Usage**: Used only for `/api/auth/refresh` endpoint
-- **Can be revoked**: Stored in database, deleted on logout
+- **Can be revoked**: Stored in database, revoked on logout and password change
 
-**Token Structure**:
-```json
-{
-  "type": "refresh",
-  "sub": "admin",
-  "iss": "portfolio-backend",
-  "aud": "portfolio-frontend",
-  "iat": 1700000000,
-  "exp": 1700604800
-}
-```
+**Token Structure**: random UUID, without any claim
 
-**Database Storage**:
-```sql
-CREATE TABLE refresh_tokens (
-  id BIGSERIAL PRIMARY KEY,
-  token VARCHAR(500) NOT NULL UNIQUE,
-  user_id BIGINT NOT NULL REFERENCES users(id),
-  expiry_date TIMESTAMP NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
+**Database Storage**: see [Refresh Tokens Table](../architecture/database-schema.md#refresh-tokens-table)
 
 ---
 
@@ -119,7 +100,7 @@ CREATE TABLE refresh_tokens (
 │ Client  │                │   Backend   │               │          │
 └────┬────┘                └──────┬──────┘               └────┬─────┘
      │                            │                           │
-     │ 1. POST /auth/login        │                           │
+     │ 1. POST /api/auth/login    │                           │
      │    {username, password}    │                           │
      ├───────────────────────────>│                           │
      │                            │                           │
@@ -135,17 +116,18 @@ CREATE TABLE refresh_tokens (
      │                            │    (JWT, 15 min)          │
      │                            │                           │
      │                            │ 5. Generate refresh token │
-     │                            │    (JWT, 7 days)          │
+     │                            │    (UUID, 7 days)         │
      │                            │                           │
      │                            │ 6. Store refresh token    │
      │                            ├──────────────────────────>│
      │                            │                           │
-     │ 7. Return tokens           │                           │
-     │    {accessToken, ...}      │                           │
+     │ 7. Access token (body)     │                           │
+     │    Refresh token           │                           │
+     │    (HttpOnly cookie)       │                           │
      │<───────────────────────────┤                           │
      │                            │                           │
-     │ 8. Store tokens            │                           │
-     │    localStorage.setItem()  │                           │
+     │ 8. Keep access token       │                           │
+     │    in memory               │                           │
      │                            │                           │
 ```
 
@@ -156,8 +138,8 @@ CREATE TABLE refresh_tokens (
 4. Access token generated (15 min expiry)
 5. Refresh token generated (7 day expiry)
 6. Refresh token stored in database with user association
-7. Both tokens returned to client
-8. Client stores tokens in localStorage
+7. Access token returned in the response body, refresh token set as an HttpOnly cookie
+8. Client keeps the access token in memory
 
 ### 3.2 Token Refresh Flow
 
