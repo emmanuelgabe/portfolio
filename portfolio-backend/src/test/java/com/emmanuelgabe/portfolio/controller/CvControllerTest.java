@@ -1,6 +1,6 @@
 package com.emmanuelgabe.portfolio.controller;
 
-import com.emmanuelgabe.portfolio.config.TestSecurityConfig;
+import com.emmanuelgabe.portfolio.config.MockSecurityBeans;
 import com.emmanuelgabe.portfolio.dto.CvResponse;
 import com.emmanuelgabe.portfolio.entity.User;
 import com.emmanuelgabe.portfolio.entity.UserRole;
@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
@@ -22,6 +20,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -50,13 +49,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(CvController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("dev")
-@Import(TestSecurityConfig.class)
+@MockSecurityBeans
 class CvControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private CvService cvService;
 
     private CvResponse testCvResponse;

@@ -1,6 +1,6 @@
 package com.emmanuelgabe.portfolio.controller;
 
-import com.emmanuelgabe.portfolio.config.TestSecurityConfig;
+import com.emmanuelgabe.portfolio.config.MockSecurityBeans;
 import com.emmanuelgabe.portfolio.dto.search.ArticleSearchResult;
 import com.emmanuelgabe.portfolio.dto.search.ExperienceSearchResult;
 import com.emmanuelgabe.portfolio.dto.search.ProjectSearchResult;
@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -38,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(AdminSearchController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("dev")
-@Import(TestSecurityConfig.class)
+@MockSecurityBeans
 class AdminSearchControllerTest {
 
     @Autowired
@@ -47,7 +46,7 @@ class AdminSearchControllerTest {
     @MockitoBean
     private SearchService searchService;
 
-    @MockitoBean
+    @Autowired
     private BusinessMetrics metrics;
 
     private ArticleSearchResult testArticleResult;

@@ -79,7 +79,6 @@ cd portfolio-frontend && npm list
 ### Testing
 - **Spring Boot Test** - JUnit 5, Mockito, AssertJ
 - **REST Assured** - REST API testing
-- **Testcontainers** - Real database in tests (no H2 mocks)
 
 ## Frontend Stack
 
