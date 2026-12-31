@@ -34,6 +34,7 @@ public class EmailSenderServiceImpl implements EmailSenderService {
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
             helper.setFrom(from);
+            helper.setReplyTo(from);
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(body, true);

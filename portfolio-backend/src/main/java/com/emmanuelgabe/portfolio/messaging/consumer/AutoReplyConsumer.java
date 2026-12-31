@@ -7,7 +7,6 @@ import com.emmanuelgabe.portfolio.service.EmailSenderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -31,9 +30,6 @@ public class AutoReplyConsumer {
     private final AutoReplyService autoReplyService;
     private final EmailSenderService emailSenderService;
     private final BusinessMetrics metrics;
-
-    @Value("${spring.mail.username}")
-    private String portfolioEmail;
 
     /**
      * Handle auto-reply events: generate AI reply and send emails.
@@ -80,7 +76,7 @@ public class AutoReplyConsumer {
         try {
             String htmlContent = buildAutoReplyHtml(event.getSenderName(), reply);
             emailSenderService.sendHtmlEmail(
-                    portfolioEmail,
+                    event.getRecipientEmail(),
                     event.getSenderEmail(),
                     "Re: " + event.getSubject(),
                     htmlContent
@@ -99,7 +95,7 @@ public class AutoReplyConsumer {
         try {
             String htmlContent = buildEnrichedOwnerHtml(event, reply);
             emailSenderService.sendHtmlEmail(
-                    portfolioEmail,
+                    event.getSenderEmail(),
                     event.getRecipientEmail(),
                     "[Portfolio Contact + Auto-Reply] " + event.getSubject(),
                     htmlContent
