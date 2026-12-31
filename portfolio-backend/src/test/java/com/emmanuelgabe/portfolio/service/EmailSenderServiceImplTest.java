@@ -1,6 +1,8 @@
 package com.emmanuelgabe.portfolio.service;
 
 import com.emmanuelgabe.portfolio.service.impl.EmailSenderServiceImpl;
+import jakarta.mail.MessagingException;
+import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mail.javamail.JavaMailSender;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -44,6 +47,24 @@ class EmailSenderServiceImplTest {
         // Assert
         verify(mailSender).createMimeMessage();
         verify(mailSender).send(any(MimeMessage.class));
+    }
+
+    @Test
+    void should_setReplyToSender_when_sendHtmlEmailCalled() throws MessagingException {
+        // Arrange
+        MimeMessage mimeMessage = new MimeMessage((Session) null);
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+
+        // Act
+        emailSenderService.sendHtmlEmail(
+                "visitor@example.com",
+                "owner@example.com",
+                "Test Subject",
+                "<html>Test body</html>"
+        );
+
+        // Assert
+        assertThat(mimeMessage.getHeader("Reply-To")).containsExactly("visitor@example.com");
     }
 
     @Test

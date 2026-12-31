@@ -10,7 +10,8 @@ public interface EmailSenderService {
     /**
      * Send an HTML email.
      *
-     * @param from    the sender email address (for Reply-To)
+     * @param from    the sender email address, also used as Reply-To because
+     *                the SMTP provider may replace the From address with its own account
      * @param to      the recipient email address
      * @param subject the email subject
      * @param body    the HTML body content

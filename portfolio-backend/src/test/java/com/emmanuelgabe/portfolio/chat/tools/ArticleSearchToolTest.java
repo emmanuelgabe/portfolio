@@ -9,6 +9,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.method.MethodToolCallbackProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -43,11 +45,11 @@ class ArticleSearchToolTest {
         when(articleService.getAllPublishedPaginated(any(Pageable.class))).thenReturn(page);
 
         // Act
-        Page<ArticleResponse> result = articleSearchTool.listArticles(0, 5);
+        List<ArticleResponse> result = articleSearchTool.listArticles(0, 5);
 
         // Assert
-        assertThat(result.getContent()).hasSize(1);
-        assertThat(result.getContent().get(0).getTitle()).isEqualTo("Spring AI Guide");
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getTitle()).isEqualTo("Spring AI Guide");
     }
 
     @Test
@@ -78,6 +80,24 @@ class ArticleSearchToolTest {
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
         verify(articleService).getAllPublishedPaginated(pageableCaptor.capture());
         assertThat(pageableCaptor.getValue().getPageSize()).isEqualTo(1);
+    }
+
+    // ========== Tool registration ==========
+
+    @Test
+    void should_exposeAllTools_when_getToolCallbacksCalledWithArticleTool() {
+        // Arrange
+        MethodToolCallbackProvider provider = MethodToolCallbackProvider.builder()
+                .toolObjects(articleSearchTool)
+                .build();
+
+        // Act
+        ToolCallback[] callbacks = provider.getToolCallbacks();
+
+        // Assert
+        assertThat(callbacks)
+                .extracting(callback -> callback.getToolDefinition().name())
+                .containsExactlyInAnyOrder("listArticles", "getArticle");
     }
 
     // ========== getArticle ==========

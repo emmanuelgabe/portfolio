@@ -10,7 +10,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
@@ -41,8 +40,6 @@ class AutoReplyConsumerTest {
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(autoReplyConsumer, "portfolioEmail", "owner@portfolio.com");
-
         validEvent = AutoReplyEvent.of(
                 "John Doe", "john@example.com", "Project Inquiry",
                 "I would like to discuss a collaboration", "owner@portfolio.com");
@@ -93,7 +90,7 @@ class AutoReplyConsumerTest {
 
         // Assert
         verify(emailSenderService).sendHtmlEmail(
-                eq("owner@portfolio.com"),
+                eq("john@example.com"),
                 eq("owner@portfolio.com"),
                 eq("[Portfolio Contact + Auto-Reply] Project Inquiry"),
                 anyString()
