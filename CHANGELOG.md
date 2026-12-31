@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.4.0] - 2026-12-31
+
+### Added
+- Refresh token rotation: each refresh replaces the token, and a replaced token stays accepted for 60 seconds to support concurrent tabs and lost responses
+- `TOKEN_REUSE` audit action, shown with a red badge on the audit page
+- Daily cleanup of expired refresh tokens
+- Database migration V34: `family_id` and `rotated_at` columns on `refresh_tokens`, open sessions stay valid
+
+### Changed
+- Logout revokes all the refresh tokens issued from the same login
+- Authentication documentation aligned with the code: rotation, logout and token storage
+
+### Security
+- Reuse of a replaced refresh token revokes the session it belongs to, so a stolen token can no longer be used unnoticed for 7 days
+- Refresh, logout and password change serialized per user, so a revocation cannot miss a token created at the same time
+- GitHub Actions pinned to commit SHAs
+
+### Dependencies
+- Build tooling: Gradle 8.14.9 in the wrapper, SpotBugs Gradle plugin 6.5.15
+
+---
+
 ## [1.3.3] - 2026-12-24
 
 ### Changed

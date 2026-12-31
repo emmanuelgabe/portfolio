@@ -115,7 +115,7 @@ batch:
 ```yaml
 services:
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.9
     container_name: portfolio-elasticsearch
     environment:
       - discovery.type=single-node
