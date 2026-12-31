@@ -27,6 +27,7 @@ public enum AuditAction {
     LOGOUT("User logged out"),
     LOGIN_FAILED("Login attempt failed"),
     PASSWORD_CHANGE("Password changed"),
+    TOKEN_REUSE("Replaced refresh token used again"),
 
     // AI Health Monitor
     PROPOSE("Health action proposed by agent"),

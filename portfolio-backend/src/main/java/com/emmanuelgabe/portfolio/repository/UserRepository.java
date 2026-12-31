@@ -1,7 +1,11 @@
 package com.emmanuelgabe.portfolio.repository;
 
 import com.emmanuelgabe.portfolio.entity.User;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -40,4 +44,23 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @return true if email exists
      */
     boolean existsByEmail(String email);
+
+    /**
+     * Lock a user until the end of the transaction
+     * @param id User id
+     * @return Optional containing the locked user if found
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.id = :id")
+    Optional<User> findByIdForUpdate(@Param("id") Long id);
+
+    /**
+     * Lock the owner of a refresh token until the end of the transaction.
+     * Does not load the token itself, so that reading it afterwards returns its current state.
+     * @param token Refresh token string
+     * @return Optional containing the locked user if the token exists
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.id = (SELECT rt.user.id FROM RefreshToken rt WHERE rt.token = :token)")
+    Optional<User> findByRefreshTokenForUpdate(@Param("token") String token);
 }

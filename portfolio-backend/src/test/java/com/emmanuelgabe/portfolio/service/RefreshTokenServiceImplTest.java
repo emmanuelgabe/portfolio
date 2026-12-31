@@ -4,12 +4,15 @@ import com.emmanuelgabe.portfolio.entity.RefreshToken;
 import com.emmanuelgabe.portfolio.entity.User;
 import com.emmanuelgabe.portfolio.entity.UserRole;
 import com.emmanuelgabe.portfolio.exception.InvalidTokenException;
+import com.emmanuelgabe.portfolio.exception.RefreshTokenReuseException;
 import com.emmanuelgabe.portfolio.repository.RefreshTokenRepository;
+import com.emmanuelgabe.portfolio.repository.UserRepository;
 import com.emmanuelgabe.portfolio.service.impl.RefreshTokenServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -17,10 +20,13 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -28,8 +34,13 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class RefreshTokenServiceImplTest {
 
+    private static final UUID FAMILY_ID = UUID.fromString("8f1f3c52-6a55-4b0c-9f4e-1d2f0c7f9a11");
+
     @Mock
     private RefreshTokenRepository refreshTokenRepository;
+
+    @Mock
+    private UserRepository userRepository;
 
     @InjectMocks
     private RefreshTokenServiceImpl refreshTokenService;
@@ -41,6 +52,7 @@ class RefreshTokenServiceImplTest {
     void setUp() {
         // Set refresh token expiration via reflection (7 days in milliseconds)
         ReflectionTestUtils.setField(refreshTokenService, "refreshTokenExpiration", 604800000L);
+        ReflectionTestUtils.setField(refreshTokenService, "refreshTokenGracePeriod", 60000L);
 
         // Setup test user
         testUser = new User();
@@ -60,6 +72,7 @@ class RefreshTokenServiceImplTest {
         testRefreshToken.setUser(testUser);
         testRefreshToken.setExpiryDate(LocalDateTime.now().plusDays(7));
         testRefreshToken.setRevoked(false);
+        testRefreshToken.setFamilyId(FAMILY_ID);
         testRefreshToken.setCreatedAt(LocalDateTime.now());
     }
 
@@ -83,6 +96,7 @@ class RefreshTokenServiceImplTest {
         RefreshToken savedToken = tokenCaptor.getValue();
         assertThat(savedToken.getUser()).isEqualTo(testUser);
         assertThat(savedToken.getToken()).isNotNull();
+        assertThat(savedToken.getFamilyId()).isNotNull();
         assertThat(savedToken.isRevoked()).isFalse();
         assertThat(savedToken.getExpiryDate()).isAfter(LocalDateTime.now());
     }
@@ -129,75 +143,172 @@ class RefreshTokenServiceImplTest {
                 .hasMessage("Refresh token not found");
     }
 
-    @Test
-    void should_returnToken_when_verifyExpirationCalledWithValidToken() {
-        // Arrange
-        testRefreshToken.setExpiryDate(LocalDateTime.now().plusDays(1));
-        testRefreshToken.setRevoked(false);
-
-        // Act
-        RefreshToken result = refreshTokenService.verifyExpiration(testRefreshToken);
-
-        // Assert
-        assertThat(result).isNotNull();
-        assertThat(result).isEqualTo(testRefreshToken);
-    }
+    // ========== Rotation ==========
 
     @Test
-    void should_throwException_when_verifyExpirationCalledWithExpiredToken() {
-        // Arrange
-        testRefreshToken.setExpiryDate(LocalDateTime.now().minusDays(1));
-        testRefreshToken.setRevoked(false);
-
-        // Act & Assert
-        assertThatThrownBy(() -> refreshTokenService.verifyExpiration(testRefreshToken))
-                .isInstanceOf(InvalidTokenException.class)
-                .hasMessage("Refresh token was expired. Please make a new login request");
-
-        verify(refreshTokenRepository, times(1)).delete(testRefreshToken);
-    }
-
-    @Test
-    void should_throwException_when_verifyExpirationCalledWithRevokedToken() {
-        // Arrange
-        testRefreshToken.setExpiryDate(LocalDateTime.now().plusDays(1));
-        testRefreshToken.setRevoked(true);
-
-        // Act & Assert
-        assertThatThrownBy(() -> refreshTokenService.verifyExpiration(testRefreshToken))
-                .isInstanceOf(InvalidTokenException.class)
-                .hasMessage("Refresh token was revoked");
-    }
-
-    @Test
-    void should_revokeToken_when_revokeTokenCalledWithValidToken() {
+    void should_replaceToken_when_rotateTokenCalledWithActiveToken() {
         // Arrange
         when(refreshTokenRepository.findByToken("refresh-token-uuid"))
                 .thenReturn(Optional.of(testRefreshToken));
         when(refreshTokenRepository.save(any(RefreshToken.class)))
-                .thenReturn(testRefreshToken);
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        refreshTokenService.revokeToken("refresh-token-uuid");
+        RefreshToken result = refreshTokenService.rotateToken("refresh-token-uuid");
 
         // Assert
-        verify(refreshTokenRepository, times(1)).findByToken("refresh-token-uuid");
-        verify(refreshTokenRepository, times(1)).save(testRefreshToken);
+        assertThat(result.getToken()).isNotEqualTo("refresh-token-uuid");
+        assertThat(result.isRevoked()).isFalse();
+        assertThat(result.getRotatedAt()).isNull();
+        assertThat(result.getUser()).isEqualTo(testUser);
+        assertThat(result.getFamilyId()).isEqualTo(FAMILY_ID);
+        assertThat(result.getExpiryDate()).isEqualTo(testRefreshToken.getExpiryDate());
+
         assertThat(testRefreshToken.isRevoked()).isTrue();
+        assertThat(testRefreshToken.getRotatedAt()).isNotNull();
+        verify(refreshTokenRepository).save(testRefreshToken);
     }
 
     @Test
-    void should_throwException_when_revokeTokenCalledWithNonExistentToken() {
+    void should_lockOwnerBeforeReadingToken_when_rotateTokenCalledWithActiveToken() {
+        // Arrange
+        when(refreshTokenRepository.findByToken("refresh-token-uuid"))
+                .thenReturn(Optional.of(testRefreshToken));
+
+        // Act
+        refreshTokenService.rotateToken("refresh-token-uuid");
+
+        // Assert
+        InOrder inOrder = inOrder(userRepository, refreshTokenRepository);
+        inOrder.verify(userRepository).findByRefreshTokenForUpdate("refresh-token-uuid");
+        inOrder.verify(refreshTokenRepository).findByToken("refresh-token-uuid");
+    }
+
+    @Test
+    void should_returnActiveToken_when_rotateTokenCalledWithTokenReplacedWithinGracePeriod() {
+        // Arrange
+        RefreshToken activeToken = new RefreshToken();
+        activeToken.setToken("active-token-uuid");
+        testRefreshToken.setRevoked(true);
+        testRefreshToken.setRotatedAt(LocalDateTime.now().minusSeconds(30));
+        when(refreshTokenRepository.findByToken("refresh-token-uuid"))
+                .thenReturn(Optional.of(testRefreshToken));
+        when(refreshTokenRepository.findByFamilyIdAndRevokedFalse(FAMILY_ID))
+                .thenReturn(Optional.of(activeToken));
+
+        // Act
+        RefreshToken result = refreshTokenService.rotateToken("refresh-token-uuid");
+
+        // Assert
+        assertThat(result).isSameAs(activeToken);
+        verify(refreshTokenRepository, never()).save(any(RefreshToken.class));
+        verify(refreshTokenRepository, never()).revokeFamily(any(UUID.class));
+    }
+
+    @Test
+    void should_revokeFamily_when_rotateTokenCalledWithTokenReplacedBeforeGracePeriod() {
+        // Arrange
+        testRefreshToken.setRevoked(true);
+        testRefreshToken.setRotatedAt(LocalDateTime.now().minusSeconds(61));
+        when(refreshTokenRepository.findByToken("refresh-token-uuid"))
+                .thenReturn(Optional.of(testRefreshToken));
+        when(refreshTokenRepository.findByFamilyIdAndRevokedFalse(FAMILY_ID))
+                .thenReturn(Optional.of(new RefreshToken()));
+
+        // Act & Assert
+        assertThatThrownBy(() -> refreshTokenService.rotateToken("refresh-token-uuid"))
+                .isInstanceOfSatisfying(RefreshTokenReuseException.class,
+                        ex -> assertThat(ex.getUsername()).isEqualTo("admin"));
+
+        verify(refreshTokenRepository).revokeFamily(FAMILY_ID);
+        verify(refreshTokenRepository, never()).save(any(RefreshToken.class));
+    }
+
+    @Test
+    void should_throwException_when_rotateTokenCalledWithReplacedTokenOfRevokedFamily() {
+        // Arrange
+        testRefreshToken.setRevoked(true);
+        testRefreshToken.setRotatedAt(LocalDateTime.now().minusSeconds(30));
+        when(refreshTokenRepository.findByToken("refresh-token-uuid"))
+                .thenReturn(Optional.of(testRefreshToken));
+        when(refreshTokenRepository.findByFamilyIdAndRevokedFalse(FAMILY_ID))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> refreshTokenService.rotateToken("refresh-token-uuid"))
+                .isExactlyInstanceOf(InvalidTokenException.class)
+                .hasMessage("Refresh token was revoked");
+    }
+
+    @Test
+    void should_throwException_when_rotateTokenCalledWithRevokedToken() {
+        // Arrange
+        testRefreshToken.setRevoked(true);
+        when(refreshTokenRepository.findByToken("refresh-token-uuid"))
+                .thenReturn(Optional.of(testRefreshToken));
+
+        // Act & Assert
+        assertThatThrownBy(() -> refreshTokenService.rotateToken("refresh-token-uuid"))
+                .isExactlyInstanceOf(InvalidTokenException.class)
+                .hasMessage("Refresh token was revoked");
+    }
+
+    @Test
+    void should_deleteToken_when_rotateTokenCalledWithExpiredToken() {
+        // Arrange
+        testRefreshToken.setExpiryDate(LocalDateTime.now().minusDays(1));
+        when(refreshTokenRepository.findByToken("refresh-token-uuid"))
+                .thenReturn(Optional.of(testRefreshToken));
+
+        // Act & Assert
+        assertThatThrownBy(() -> refreshTokenService.rotateToken("refresh-token-uuid"))
+                .isInstanceOf(InvalidTokenException.class)
+                .hasMessage("Refresh token was expired. Please make a new login request");
+
+        verify(refreshTokenRepository, times(1)).delete(testRefreshToken);
+        verify(refreshTokenRepository, never()).save(any(RefreshToken.class));
+    }
+
+    @Test
+    void should_throwException_when_rotateTokenCalledWithUnknownToken() {
+        // Arrange
+        when(refreshTokenRepository.findByToken("non-existent-token")).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> refreshTokenService.rotateToken("non-existent-token"))
+                .isInstanceOf(InvalidTokenException.class)
+                .hasMessage("Refresh token not found");
+    }
+
+    // ========== Revocation and cleanup ==========
+
+    @Test
+    void should_revokeFamily_when_revokeTokenFamilyCalledWithValidToken() {
+        // Arrange
+        when(refreshTokenRepository.findByToken("refresh-token-uuid"))
+                .thenReturn(Optional.of(testRefreshToken));
+
+        // Act
+        refreshTokenService.revokeTokenFamily("refresh-token-uuid");
+
+        // Assert
+        InOrder inOrder = inOrder(userRepository, refreshTokenRepository);
+        inOrder.verify(userRepository).findByRefreshTokenForUpdate("refresh-token-uuid");
+        inOrder.verify(refreshTokenRepository).revokeFamily(FAMILY_ID);
+    }
+
+    @Test
+    void should_throwException_when_revokeTokenFamilyCalledWithNonExistentToken() {
         // Arrange
         when(refreshTokenRepository.findByToken("non-existent-token"))
                 .thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> refreshTokenService.revokeToken("non-existent-token"))
+        assertThatThrownBy(() -> refreshTokenService.revokeTokenFamily("non-existent-token"))
                 .isInstanceOf(InvalidTokenException.class)
                 .hasMessage("Refresh token not found");
 
-        verify(refreshTokenRepository, times(1)).findByToken("non-existent-token");
+        verify(refreshTokenRepository, never()).revokeFamily(any(UUID.class));
     }
 
     @Test
@@ -206,7 +317,9 @@ class RefreshTokenServiceImplTest {
         refreshTokenService.revokeAllUserTokens(testUser);
 
         // Assert
-        verify(refreshTokenRepository, times(1)).revokeAllUserTokens(testUser);
+        InOrder inOrder = inOrder(userRepository, refreshTokenRepository);
+        inOrder.verify(userRepository).findByIdForUpdate(1L);
+        inOrder.verify(refreshTokenRepository).revokeAllUserTokens(testUser);
     }
 
     @Test

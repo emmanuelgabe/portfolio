@@ -97,7 +97,7 @@ Published to `portfolio.admin.events` topic.
 - PUBLISH, UNPUBLISH
 - FEATURE, UNFEATURE
 - LOGIN, LOGOUT, LOGIN_FAILED
-- PASSWORD_CHANGE
+- PASSWORD_CHANGE, TOKEN_REUSE
 
 **Event structure:**
 ```json

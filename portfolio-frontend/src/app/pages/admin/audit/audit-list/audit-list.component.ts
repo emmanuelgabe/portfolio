@@ -156,6 +156,8 @@ export class AdminAuditListComponent implements OnInit {
         return 'bg-secondary';
       case 'PASSWORD_CHANGE':
         return 'bg-warning text-dark';
+      case 'TOKEN_REUSE':
+        return 'bg-danger';
       default:
         return 'bg-secondary';
     }
@@ -213,6 +215,7 @@ export class AdminAuditListComponent implements OnInit {
       'LOGOUT',
       'LOGIN_FAILED',
       'PASSWORD_CHANGE',
+      'TOKEN_REUSE',
       'APPROVE',
       'EXECUTE',
     ];

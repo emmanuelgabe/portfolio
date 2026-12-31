@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.3.3] - 2026-12-24
+
+### Changed
+- Logout takes effect immediately in the browser instead of waiting for the backend response
+- Scheduled token refresh retried up to twice, five seconds apart, on network and server errors
+
+### Fixed
+- Admin session restored after a page reload instead of being lost to a circular dependency at startup (NG0200)
+- Admin session kept when a token refresh fails temporarily (network error, timeout, rate limit, server error): only a rejected refresh token ends it
+- Token refresh endpoint returns a server error instead of a 401 when the failure is technical, such as an unavailable database
+- Public pages keep loading when the access token has expired and cannot be refreshed yet
+- A token refresh in progress can no longer re-create the session after a logout
+- Frontend coverage reported to SonarCloud from the path where Karma writes it
+
+### Security
+- DOMPurify 3.5.2 (CVE-2026-144292, CVE-2026-140391)
+- Pull request builds run on GitHub-hosted runners, so their code never executes on the production server
+- SonarQube scan action pinned to a commit SHA, and Renovate configured to pin every GitHub Action
+
+### Dependencies
+- Backend: springdoc-openapi 2.10.2, jsoup 1.24.1
+- Build tooling: Gradle 8.14.9 in the backend image build
+- Frontend: Bootstrap 5.3.9, Chart.js 4.6.3, typescript-eslint 8.77.0, Prettier 3.10.3
+- Docker images: PostgreSQL 17.12, Kafka (cp-kafka) 7.9.11, Elasticsearch 8.19.27, Nginx 1.31.11
+- Monitoring: Grafana 13.4.1, Alertmanager 0.35.1, kafka-exporter 1.12.0
+
+---
+
 ## [1.3.2] - 2026-11-01
 
 ### Fixed

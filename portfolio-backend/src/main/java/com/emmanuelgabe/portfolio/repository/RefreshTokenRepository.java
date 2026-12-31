@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Repository for RefreshToken entity
@@ -24,6 +25,13 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
      * @return Optional containing refresh token if found
      */
     Optional<RefreshToken> findByToken(String token);
+
+    /**
+     * Find the active token of a family
+     * @param familyId Token family
+     * @return Optional containing the only token of the family that is not revoked, if any
+     */
+    Optional<RefreshToken> findByFamilyIdAndRevokedFalse(UUID familyId);
 
     /**
      * Find all tokens for a specific user
@@ -54,4 +62,12 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     @Modifying
     @Query("UPDATE RefreshToken rt SET rt.revoked = true WHERE rt.user = :user")
     void revokeAllUserTokens(@Param("user") User user);
+
+    /**
+     * Revoke all tokens of a family
+     * @param familyId Token family to revoke
+     */
+    @Modifying
+    @Query("UPDATE RefreshToken rt SET rt.revoked = true WHERE rt.familyId = :familyId")
+    void revokeFamily(@Param("familyId") UUID familyId);
 }
