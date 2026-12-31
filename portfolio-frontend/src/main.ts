@@ -3,7 +3,12 @@ import { provideRouter, withInMemoryScrolling, Router } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideToastr } from 'ngx-toastr';
-import { isDevMode, ErrorHandler, APP_INITIALIZER } from '@angular/core';
+import {
+  isDevMode,
+  ErrorHandler,
+  APP_INITIALIZER,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
@@ -43,6 +48,7 @@ if (environment.sentry.enabled && environment.sentry.dsn) {
 
 bootstrapApplication(AppComponent, {
   providers: [
+    provideZoneChangeDetection(),
     provideAnimations(),
     provideToastr({
       timeOut: 3000,
