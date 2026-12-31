@@ -1,18 +1,17 @@
 package com.emmanuelgabe.portfolio.controller;
 
-import com.emmanuelgabe.portfolio.config.TestSecurityConfig;
+import com.emmanuelgabe.portfolio.config.MockSecurityBeans;
 import com.emmanuelgabe.portfolio.dto.CompleteHealthResponse;
 import com.emmanuelgabe.portfolio.dto.DatabaseHealthResponse;
 import com.emmanuelgabe.portfolio.dto.HealthResponse;
 import com.emmanuelgabe.portfolio.service.HealthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.HashMap;
@@ -31,13 +30,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(HealthController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("test")
-@Import(TestSecurityConfig.class)
+@MockSecurityBeans
 class HealthControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private HealthService healthService;
 
     @Test

@@ -1,7 +1,7 @@
 package com.emmanuelgabe.portfolio.controller;
 
 import com.emmanuelgabe.portfolio.audit.AuditAction;
-import com.emmanuelgabe.portfolio.config.TestSecurityConfig;
+import com.emmanuelgabe.portfolio.config.MockSecurityBeans;
 import com.emmanuelgabe.portfolio.dto.audit.AuditLogFilter;
 import com.emmanuelgabe.portfolio.dto.audit.AuditLogResponse;
 import com.emmanuelgabe.portfolio.dto.audit.AuditStatsResponse;
@@ -9,16 +9,15 @@ import com.emmanuelgabe.portfolio.service.AuditService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.charset.StandardCharsets;
@@ -44,13 +43,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(AdminAuditController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("dev")
-@Import(TestSecurityConfig.class)
+@MockSecurityBeans
 class AdminAuditControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private AuditService auditService;
 
     private AuditLogResponse testAuditLogResponse;

@@ -1,8 +1,6 @@
 package com.emmanuelgabe.portfolio.service;
 
 import com.emmanuelgabe.portfolio.dto.audit.AuditStatsResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
 import java.io.IOException;
@@ -33,7 +32,7 @@ class AuditReportServiceTest {
     @Mock
     private AuditService auditService;
 
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
     private AuditReportService auditReportService;
 
     @TempDir
@@ -41,10 +40,9 @@ class AuditReportServiceTest {
 
     @BeforeEach
     void setUp() {
-        objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
+        jsonMapper = new JsonMapper();
 
-        auditReportService = new AuditReportService(auditService, objectMapper);
+        auditReportService = new AuditReportService(auditService, jsonMapper);
         ReflectionTestUtils.setField(auditReportService, "outputDir", tempDir.toString());
     }
 

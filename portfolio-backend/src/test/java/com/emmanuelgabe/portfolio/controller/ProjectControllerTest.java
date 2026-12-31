@@ -1,6 +1,6 @@
 package com.emmanuelgabe.portfolio.controller;
 
-import com.emmanuelgabe.portfolio.config.TestSecurityConfig;
+import com.emmanuelgabe.portfolio.config.MockSecurityBeans;
 import com.emmanuelgabe.portfolio.dto.ProjectResponse;
 import com.emmanuelgabe.portfolio.exception.ResourceNotFoundException;
 import com.emmanuelgabe.portfolio.metrics.BusinessMetrics;
@@ -8,12 +8,11 @@ import com.emmanuelgabe.portfolio.service.ProjectService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -37,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(ProjectController.class)
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("dev")
-@Import(TestSecurityConfig.class)
+@MockSecurityBeans
 class ProjectControllerTest {
 
     @Autowired
@@ -46,7 +45,7 @@ class ProjectControllerTest {
     @MockitoBean
     private ProjectService projectService;
 
-    @MockitoBean
+    @Autowired
     private BusinessMetrics metrics;
 
     private ProjectResponse testProjectResponse;

@@ -1,6 +1,6 @@
 package com.emmanuelgabe.portfolio.messaging.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.emmanuelgabe.portfolio.messaging.event.EmailEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Binding;
@@ -10,11 +10,12 @@ import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * RabbitMQ configuration for message queuing infrastructure.
@@ -190,9 +191,14 @@ public class RabbitMQConfig {
 
     // ========== Message Converter ==========
 
+    /**
+     * JSON converter restricted to the application's own events.
+     * The converter only trusts JDK types by default: without the event package, every message
+     * is rejected by the consumers.
+     */
     @Bean
-    public MessageConverter jsonMessageConverter(ObjectMapper objectMapper) {
-        return new Jackson2JsonMessageConverter(objectMapper);
+    public MessageConverter jsonMessageConverter(JsonMapper jsonMapper) {
+        return new JacksonJsonMessageConverter(jsonMapper, EmailEvent.class.getPackageName());
     }
 
     @Bean

@@ -20,8 +20,6 @@ import com.emmanuelgabe.portfolio.healthmonitor.executor.ActionExecutor;
 import com.emmanuelgabe.portfolio.repository.HealthProposedActionRepository;
 import com.emmanuelgabe.portfolio.repository.HealthReportRepository;
 import com.emmanuelgabe.portfolio.service.AuditService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,9 +29,10 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -93,7 +92,7 @@ class AdminHealthMonitorControllerTest {
     private HealthMonitorProperties properties;
     private AdminHealthMonitorController controller;
     private MockMvc mockMvc;
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @BeforeEach
     void setUp() {
@@ -107,10 +106,9 @@ class AdminHealthMonitorControllerTest {
                 reportRepository, actionRepository, mapper, eventPublisher,
                 metrics, properties, auditService);
 
-        objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
-        MappingJackson2HttpMessageConverter converter =
-                new MappingJackson2HttpMessageConverter(objectMapper);
+        jsonMapper = new JsonMapper();
+        JacksonJsonHttpMessageConverter converter =
+                new JacksonJsonHttpMessageConverter(jsonMapper);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setMessageConverters(converter)
                 .build();
@@ -205,7 +203,7 @@ class AdminHealthMonitorControllerTest {
                 reportRepository, actionRepository, mapper, eventPublisher,
                 metrics, noBypass, auditService);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(c)
-                .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper))
+                .setMessageConverters(new JacksonJsonHttpMessageConverter(jsonMapper))
                 .build();
 
         when(preCheckServiceProvider.getIfAvailable()).thenReturn(preCheckService);
@@ -232,7 +230,7 @@ class AdminHealthMonitorControllerTest {
                 reportRepository, actionRepository, mapper, eventPublisher,
                 metrics, noBypass, auditService);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(c)
-                .setMessageConverters(new MappingJackson2HttpMessageConverter(objectMapper))
+                .setMessageConverters(new JacksonJsonHttpMessageConverter(jsonMapper))
                 .build();
 
         when(preCheckServiceProvider.getIfAvailable()).thenReturn(preCheckService);

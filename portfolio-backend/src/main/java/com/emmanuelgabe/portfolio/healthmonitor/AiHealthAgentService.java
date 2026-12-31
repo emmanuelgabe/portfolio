@@ -11,14 +11,14 @@ import com.emmanuelgabe.portfolio.healthmonitor.action.ProposedActionDraft;
 import com.emmanuelgabe.portfolio.healthmonitor.action.ReportSeverity;
 import com.emmanuelgabe.portfolio.repository.HealthProposedActionRepository;
 import com.emmanuelgabe.portfolio.repository.HealthReportRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -46,7 +46,7 @@ import java.util.List;
 public class AiHealthAgentService implements HealthAgentService {
 
     private static final String CB_NAME = "aiHealthAgent";
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final JsonMapper JSON_MAPPER = new JsonMapper();
 
     private final ChatClient chatClient;
     private final HealthToolFactory toolFactory;
@@ -184,8 +184,8 @@ public class AiHealthAgentService implements HealthAgentService {
             return "null";
         }
         try {
-            return OBJECT_MAPPER.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+            return JSON_MAPPER.writeValueAsString(value);
+        } catch (JacksonException e) {
             log.warn("[HEALTH_AGENT] JSON serialization failed - error={}", e.getMessage());
             return "null";
         }

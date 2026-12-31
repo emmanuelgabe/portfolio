@@ -166,14 +166,9 @@
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
     </Match>
 
-    <!-- Exclude @MockBean annotated fields in test classes (managed by Spring, not read directly) -->
+    <!-- Exclude @MockitoBean annotated fields in test classes (managed by Spring, not read directly) -->
     <Match>
         <Source name="~.*Test\.java"/>
-        <Bug pattern="URF_UNREAD_FIELD"/>
-    </Match>
-
-    <Match>
-        <Class name="~.*\.config\.TestSecurityConfig"/>
         <Bug pattern="URF_UNREAD_FIELD"/>
     </Match>
 </FindBugsFilter>

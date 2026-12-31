@@ -34,21 +34,29 @@ Complete guide for testing strategies, conventions, and execution in the Portfol
 
 ### Testing Strategy
 
-#### @MockBean Usage Policy (Spring Boot 3.4+)
+#### @MockitoBean Usage Policy
 
-**CURRENT POLICY:**
-- **USE** `@MockBean` from `org.springframework.boot.test.mock.mockito` for ALL tests
-- This is the REQUIRED annotation for this project
-- [WARN] Expect deprecation warnings during compilation (this is normal and acceptable)
+- **USE** `@MockitoBean` from `org.springframework.test.context.bean.override.mockito` to mock Spring beans
+- **DO NOT USE** `@MockBean`: deprecated since Spring Boot 3.4 and removed in Spring Boot 4.0
+- `@MockitoBean` is not supported on the fields of a `@TestConfiguration` class
 
-**RATIONALE:**
-- `@MockBean` is deprecated since Spring Boot 3.4 but remains fully functional until Spring Boot 4.0
-- The replacement `@MockitoBean` does NOT work with `@TestConfiguration` in Spring Boot 3.4+
-- Migration to `@MockitoBean` would require:
-  - Removing shared `TestSecurityConfig.java`
-  - Duplicating 7+ mock beans across every test file
-  - Massive refactoring effort (~15-20 hours)
-- Current approach is stable, maintainable, and will work until Spring Boot 4.0 (estimated 2026-2027)
+**Shared mocks for `@WebMvcTest`:** the composed annotation `@MockSecurityBeans` mocks the security, storage and metrics beans.
+
+```java
+@WebMvcTest(ProjectController.class)
+@AutoConfigureMockMvc(addFilters = false)
+@ActiveProfiles("dev")
+@MockSecurityBeans
+class ProjectControllerTest {
+
+    @MockitoBean
+    private ProjectService projectService;
+
+    // Provided by @MockSecurityBeans: inject it, do not declare it again with @MockitoBean
+    @Autowired
+    private BusinessMetrics metrics;
+}
+```
 
 ### Unit Tests (JUnit 5 + Mockito)
 
@@ -76,37 +84,6 @@ class ServiceTest {
         // Given: Setup test data and mocks
         // When: Execute method under test
         // Then: Verify results and interactions
-    }
-}
-```
-
-### Integration Tests (Testcontainers)
-
-**Characteristics:**
-- Test with real database
-- Verify JPA mappings and queries
-- Test transactions and constraints
-- Docker required
-
-**Pattern:**
-```java
-@SpringBootTest
-@Testcontainers
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class RepositoryIntegrationTest {
-
-    @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15-alpine")
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
-
-    @Autowired
-    private Repository repository;
-
-    @Test
-    void should_<behavior>_when_<condition>() {
-        // Test with real database operations
     }
 }
 ```
@@ -308,14 +285,8 @@ it('should navigate to detail page when clicking project', () => {});
 ### Backend Commands
 
 ```bash
-# Unit tests only (fast, no Docker)
+# All tests (no Docker required)
 ./gradlew test
-
-# Integration tests (Testcontainers, Docker required)
-./gradlew integrationTest
-
-# All tests
-./gradlew test integrationTest
 
 # Coverage report
 ./gradlew test jacocoTestReport
@@ -367,36 +338,6 @@ npm run test:coverage
 - **Lines**: 80%
 
 **Configuration:** See `karma.conf.js`
-
----
-
-## Docker for Integration Tests
-
-### Requirements
-
-**[REQUIRED] Integration tests:**
-- Must use Docker (Testcontainers)
-- Full system tests require `docker-compose` environment
-- Database, message brokers, external services → Docker
-
-**[ALLOWED] Unit tests:**
-- JUnit + Mockito can run without Docker
-- Fast feedback loop for TDD
-- No external dependencies needed
-
-### Commands
-
-```bash
-# Unit tests only (no Docker)
-./gradlew test
-
-# Integration tests with Testcontainers (Docker required)
-./gradlew integrationTest
-
-# Full system test with docker-compose
-docker-compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
-./gradlew test integrationTest
-```
 
 ---
 

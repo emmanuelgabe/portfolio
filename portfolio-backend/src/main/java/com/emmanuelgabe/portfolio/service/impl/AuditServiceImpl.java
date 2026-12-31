@@ -22,8 +22,6 @@ import com.emmanuelgabe.portfolio.repository.SkillRepository;
 import com.emmanuelgabe.portfolio.repository.TagRepository;
 import com.emmanuelgabe.portfolio.repository.UserRepository;
 import com.emmanuelgabe.portfolio.service.AuditService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -34,6 +32,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintWriter;
@@ -66,7 +66,7 @@ public class AuditServiceImpl implements AuditService {
 
     private final AuditLogRepository auditLogRepository;
     private final AuditLogMapper auditLogMapper;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
     private final UserRepository userRepository;
     private final EventPublisher eventPublisher;
 
@@ -111,7 +111,7 @@ public class AuditServiceImpl implements AuditService {
             return null;
         }
         try {
-            Map<String, Object> map = objectMapper.convertValue(obj, Map.class);
+            Map<String, Object> map = jsonMapper.convertValue(obj, Map.class);
             return filterSensitiveFields(map);
         } catch (Exception e) {
             log.warn("[AUDIT] Failed to convert object to map - error={}", e.getMessage());
@@ -321,10 +321,10 @@ public class AuditServiceImpl implements AuditService {
                 .toList();
 
         try {
-            byte[] result = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(responses);
+            byte[] result = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(responses);
             log.info("[AUDIT] Exported {} audit logs to JSON", logs.size());
             return result;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("[AUDIT] Failed to export audit logs to JSON - error={}", e.getMessage());
             throw new AuditExportException("Failed to export audit logs to JSON", e);
         }

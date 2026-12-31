@@ -73,7 +73,7 @@ management:
       probes:
         enabled: true
     prometheus:
-      enabled: true
+      access: unrestricted
   health:
     db:
       enabled: true

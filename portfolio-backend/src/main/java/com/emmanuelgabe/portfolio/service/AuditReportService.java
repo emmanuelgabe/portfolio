@@ -1,12 +1,11 @@
 package com.emmanuelgabe.portfolio.service;
 
 import com.emmanuelgabe.portfolio.dto.audit.AuditStatsResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
 import java.io.IOException;
@@ -25,7 +24,7 @@ import java.util.Map;
 public class AuditReportService {
 
     private final AuditService auditService;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
     @Value("${batch.audit-report.output-dir:reports/audit}")
     private String outputDir;
@@ -66,9 +65,7 @@ public class AuditReportService {
                 previousMonth.format(DateTimeFormatter.ofPattern("yyyy-MM")));
         File reportFile = new File(dir, filename);
 
-        ObjectMapper mapper = objectMapper.copy();
-        mapper.enable(SerializationFeature.INDENT_OUTPUT);
-        mapper.writeValue(reportFile, report);
+        jsonMapper.writerWithDefaultPrettyPrinter().writeValue(reportFile, report);
 
         log.info("[AUDIT_REPORT] Report generated - file={}, totalActions={}",
                 reportFile.getAbsolutePath(), stats.getTotalCount());

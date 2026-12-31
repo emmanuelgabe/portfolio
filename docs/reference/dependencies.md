@@ -23,8 +23,8 @@ cd portfolio-frontend && npm list
 ## Backend Stack
 
 ### Core Framework
-- **Spring Boot 3.x** - Application framework with starters:
-  - `spring-boot-starter-web` - REST API, MVC, Tomcat
+- **Spring Boot 4.x** - Application framework with starters:
+  - `spring-boot-starter-webmvc` - REST API, MVC, Tomcat
   - `spring-boot-starter-data-jpa` - JPA/Hibernate
   - `spring-boot-starter-security` - Auth
   - `spring-boot-starter-actuator` - Health checks, metrics
@@ -52,21 +52,21 @@ cd portfolio-frontend && npm list
 - **Logstash Logback Encoder** - Structured JSON logs
 
 ### Messaging
-- **spring-boot-starter-amqp** - RabbitMQ integration
-- **spring-kafka** - Apache Kafka integration
+- **spring-boot-starter-rabbitmq** - RabbitMQ integration
+- **spring-boot-starter-kafka** - Apache Kafka integration
 
 ### Search
 - **spring-boot-starter-data-elasticsearch** - Elasticsearch integration
 
 ### Batch Processing
-- **spring-boot-starter-batch** - Scheduled batch jobs
+- **spring-boot-starter-batch-jdbc** - Scheduled batch jobs
 
 ### Caching
 - **spring-boot-starter-cache** - Cache abstraction
 - **Caffeine** - High-performance local cache
 
 ### Resilience
-- **resilience4j-spring-boot3** - Circuit breaker, retry patterns
+- **resilience4j-spring-boot4** - Circuit breaker, retry patterns
 - **resilience4j-micrometer** - Metrics integration
 
 ### AI
@@ -79,7 +79,6 @@ cd portfolio-frontend && npm list
 ### Testing
 - **Spring Boot Test** - JUnit 5, Mockito, AssertJ
 - **REST Assured** - REST API testing
-- **Testcontainers** - Real database in tests (no H2 mocks)
 
 ## Frontend Stack
 

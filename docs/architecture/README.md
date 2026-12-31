@@ -15,7 +15,7 @@ This section provides documentation of the Portfolio application architecture. T
 
 **Architecture Overview**:
 - **Frontend**: Angular 18+ standalone components (SPA)
-- **Backend**: Spring Boot 3.4+ REST API (Java 21)
+- **Backend**: Spring Boot 4.2+ REST API (Java 21)
 - **Database**: PostgreSQL 17 with Flyway migrations
 - **Messaging**: RabbitMQ for async processing
 - **Event Streaming**: Apache Kafka for event-driven architecture
@@ -71,7 +71,7 @@ This section provides documentation of the Portfolio application architecture. T
 │      (Port 5432)         │   │      (Port 6379)         │   │      (Port 9200)         │
 │                          │   │                          │   │                          │
 │  - 17 tables             │   │  - Rate Limiting         │   │  - Full-text Search      │
-│  - Flyway V1-V33         │   │  - Session Cache         │   │  - Articles & Projects   │
+│  - Flyway V1-V35         │   │  - Session Cache         │   │  - Articles & Projects   │
 │  - Audit Logs            │   │  - Visitor Tracking      │   │  - Vector Embeddings     │
 └──────────────────────────┘   └──────────────────────────┘   └──────────────────────────┘
                                                 │
@@ -158,7 +158,7 @@ Controller Layer → Service Layer → Repository Layer → Database
 Complete PostgreSQL database schema with Flyway migrations.
 
 **Topics**:
-- 33 Flyway migrations (V1-V33)
+- 35 Flyway migrations (V1-V35)
 - 17 database tables
 - Entity relationships
 - Indexes and constraints

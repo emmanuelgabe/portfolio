@@ -1,23 +1,22 @@
 package com.emmanuelgabe.portfolio.controller;
 
 import com.emmanuelgabe.portfolio.chat.ChatService;
-import com.emmanuelgabe.portfolio.config.TestSecurityConfig;
+import com.emmanuelgabe.portfolio.config.MockSecurityBeans;
 import com.emmanuelgabe.portfolio.dto.ChatRequest;
 import com.emmanuelgabe.portfolio.ratelimit.RateLimitPolicy;
 import com.emmanuelgabe.portfolio.ratelimit.RateLimiter;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import reactor.core.publisher.Flux;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -34,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(ChatController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import(TestSecurityConfig.class)
+@MockSecurityBeans
 class ChatControllerTest {
 
     private static final String CONVERSATION_ID = "conv-abcd1234";
@@ -44,12 +43,12 @@ class ChatControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
-    @MockBean
+    @MockitoBean
     private ChatService chatService;
 
-    @MockBean
+    @MockitoBean
     private RateLimiter rateLimiter;
 
     // ========== POST /api/chat: Happy Path ==========
@@ -64,7 +63,7 @@ class ChatControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.conversationId").value(CONVERSATION_ID))
                 .andExpect(jsonPath("$.reply").value("Here are my projects."))
@@ -85,7 +84,7 @@ class ChatControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isTooManyRequests());
 
         verify(chatService, never()).chat(anyString(), anyString());
@@ -101,7 +100,7 @@ class ChatControllerTest {
         // Act
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
 
         // Assert
@@ -120,7 +119,7 @@ class ChatControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
 
         verify(rateLimiter, never()).tryAcquire(any(RateLimitPolicy.class), anyString());
@@ -135,7 +134,7 @@ class ChatControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
 
         verify(chatService, never()).chat(anyString(), anyString());
@@ -149,7 +148,7 @@ class ChatControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
 
         verify(chatService, never()).chat(anyString(), anyString());
@@ -163,7 +162,7 @@ class ChatControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
 
         verify(chatService, never()).chat(anyString(), anyString());
@@ -177,7 +176,7 @@ class ChatControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
 
         verify(chatService, never()).chat(anyString(), anyString());
@@ -196,7 +195,7 @@ class ChatControllerTest {
         mockMvc.perform(post("/api/chat")
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("X-Forwarded-For", "203.0.113.5, 10.0.0.1")
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
 
         verify(rateLimiter).tryAcquire(any(RateLimitPolicy.class), eq("203.0.113.5"));
@@ -218,7 +217,7 @@ class ChatControllerTest {
         MvcResult result = mockMvc.perform(post("/api/chat/stream")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.TEXT_EVENT_STREAM)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(request().asyncStarted())
                 .andReturn();
 
@@ -240,7 +239,7 @@ class ChatControllerTest {
         mockMvc.perform(post("/api/chat/stream")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.TEXT_EVENT_STREAM)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isTooManyRequests());
 
         verify(chatService, never()).streamChat(anyString(), anyString());
@@ -257,7 +256,7 @@ class ChatControllerTest {
         mockMvc.perform(post("/api/chat/stream")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.TEXT_EVENT_STREAM)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
 
         verify(rateLimiter, never()).tryAcquire(any(RateLimitPolicy.class), anyString());

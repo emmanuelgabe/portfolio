@@ -22,8 +22,6 @@ import com.emmanuelgabe.portfolio.healthmonitor.executor.ActionExecutor;
 import com.emmanuelgabe.portfolio.repository.HealthProposedActionRepository;
 import com.emmanuelgabe.portfolio.repository.HealthReportRepository;
 import com.emmanuelgabe.portfolio.service.AuditService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +41,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -62,7 +62,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AdminHealthMonitorController {
 
-    private static final ObjectMapper RESULT_MAPPER = new ObjectMapper();
+    private static final JsonMapper RESULT_MAPPER = new JsonMapper();
 
     private final HealthAgentService agentService;
     private final ObjectProvider<ActionExecutor> actionExecutorProvider;
@@ -283,7 +283,7 @@ public class AdminHealthMonitorController {
             return RESULT_MAPPER.writeValueAsString(Map.of(
                     "success", success,
                     "message", message == null ? "" : message));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("[HEALTH_MONITOR] Failed to serialize result JSON - error={}", e.getMessage());
             return "{\"success\":" + success + ",\"message\":\"\"}";
         }

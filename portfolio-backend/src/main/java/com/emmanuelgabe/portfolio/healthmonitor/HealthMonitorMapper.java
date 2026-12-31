@@ -4,11 +4,11 @@ import com.emmanuelgabe.portfolio.dto.health.HealthReportResponse;
 import com.emmanuelgabe.portfolio.dto.health.ProposedActionResponse;
 import com.emmanuelgabe.portfolio.entity.HealthProposedAction;
 import com.emmanuelgabe.portfolio.entity.HealthReport;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Collections;
 import java.util.List;
@@ -23,7 +23,7 @@ import java.util.Map;
 @Component
 public class HealthMonitorMapper {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final JsonMapper MAPPER = new JsonMapper();
     private static final TypeReference<List<String>> STRING_LIST = new TypeReference<>() { };
     private static final TypeReference<Map<String, Object>> OBJECT_MAP = new TypeReference<>() { };
 
@@ -66,7 +66,7 @@ public class HealthMonitorMapper {
         try {
             List<String> value = MAPPER.readValue(json, STRING_LIST);
             return value == null ? Collections.emptyList() : value;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.debug("[HEALTH_MAPPER] String list parse failed - error={}", e.getMessage());
             return Collections.emptyList();
         }
@@ -79,7 +79,7 @@ public class HealthMonitorMapper {
         try {
             Map<String, Object> value = MAPPER.readValue(json, OBJECT_MAP);
             return value == null ? Collections.emptyMap() : value;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.debug("[HEALTH_MAPPER] Object map parse failed - error={}", e.getMessage());
             return Collections.emptyMap();
         }

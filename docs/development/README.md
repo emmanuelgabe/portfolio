@@ -19,7 +19,7 @@ Documentation for setting up the development environment and following project c
 This section documents development processes, conventions, and best practices for the Portfolio application.
 
 **Development Stack**:
-- **Backend**: Java 21, Spring Boot 3.4+, Gradle
+- **Backend**: Java 21, Spring Boot 4.2+, Gradle
 - **Frontend**: Angular 18, TypeScript 5.5, npm
 - **Database**: PostgreSQL 17, Flyway migrations
 - **Containers**: Docker, Docker Compose

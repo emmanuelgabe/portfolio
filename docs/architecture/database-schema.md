@@ -26,7 +26,7 @@ The portfolio database uses **PostgreSQL** with **Flyway** for version-controlle
 - UUID-based refresh tokens
 - Support for draft/publish workflows
 
-**Migration Tool**: Flyway (V1-V33 migrations applied)
+**Migration Tool**: Flyway (V1-V35 migrations applied)
 
 ---
 
@@ -585,6 +585,8 @@ CREATE UNIQUE INDEX idx_cvs_user_current ON cvs(user_id) WHERE current = true;
 | V31 | Contact persistence | contacts (with moderation columns and indexes) |
 | V32 | Chatbot configuration | site_configuration (added chatbot_info_url) |
 | V33 | Health monitor | health_reports, health_proposed_actions (with indexes and FK) |
+| V34 | Refresh token rotation | refresh_tokens (added family_id, rotated_at) |
+| V35 | Spring Batch 6 | batch_job_seq renamed to batch_job_instance_seq |
 
 ---
 

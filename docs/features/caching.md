@@ -38,8 +38,8 @@ Redis-based application caching for frequently accessed, rarely modified data. R
 **Bean**: `RedisCacheManager` in `CacheConfig.java`
 
 **Features**:
-- JSON serialization (Jackson `GenericJackson2JsonRedisSerializer`)
-- Key prefix: `portfolio:`
+- JSON serialization (Jackson 3 `GenericJacksonJsonRedisSerializer`)
+- Key prefix: `portfolio:v2:` (change the version when the serialization format changes)
 - Statistics enabled for Actuator metrics
 - Per-cache TTL configuration
 
@@ -57,7 +57,7 @@ Redis-based application caching for frequently accessed, rarely modified data. R
 
 **Key Serializer**: `StringRedisSerializer`
 
-**Value Serializer**: `GenericJackson2JsonRedisSerializer`
+**Value Serializer**: `GenericJacksonJsonRedisSerializer`
 
 **Benefits**:
 - Human-readable values in Redis CLI
@@ -131,24 +131,24 @@ Redis-based application caching for frequently accessed, rarely modified data. R
 
 ### Key Format
 
-**Pattern**: `portfolio:{cacheName}::{key}`
+**Pattern**: `portfolio:v2:{cacheName}::{key}`
 
 ### Examples
 
 ```
-portfolio:siteConfig::current
-portfolio:skills::all
-portfolio:skills::1
-portfolio:skills::category:FRONTEND
-portfolio:projects::all
-portfolio:projects::featured
-portfolio:projects::5
-portfolio:experiences::all
-portfolio:experiences::type:WORK
-portfolio:experiences::ongoing
-portfolio:experiences::recent:5
-portfolio:tags::all
-portfolio:tags::name:Angular
+portfolio:v2:siteConfig::current
+portfolio:v2:skills::all
+portfolio:v2:skills::1
+portfolio:v2:skills::category:FRONTEND
+portfolio:v2:projects::all
+portfolio:v2:projects::featured
+portfolio:v2:projects::5
+portfolio:v2:experiences::all
+portfolio:v2:experiences::type:WORK
+portfolio:v2:experiences::ongoing
+portfolio:v2:experiences::recent:5
+portfolio:v2:tags::all
+portfolio:v2:tags::name:Angular
 ```
 
 ### Redis CLI Commands
@@ -160,17 +160,17 @@ redis-cli KEYS "portfolio:*"
 
 **View specific cache value**:
 ```bash
-redis-cli GET "portfolio:skills::all"
+redis-cli GET "portfolio:v2:skills::all"
 ```
 
 **Check TTL**:
 ```bash
-redis-cli TTL "portfolio:siteConfig::current"
+redis-cli TTL "portfolio:v2:siteConfig::current"
 ```
 
 **Clear specific cache**:
 ```bash
-redis-cli DEL "portfolio:skills::all"
+redis-cli DEL "portfolio:v2:skills::all"
 ```
 
 **Clear all caches**:
@@ -251,15 +251,17 @@ public class CacheConfig {
     @Bean
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         // JSON serializer for cache values
-        GenericJackson2JsonRedisSerializer jsonSerializer =
-            new GenericJackson2JsonRedisSerializer();
+        GenericJacksonJsonRedisSerializer jsonSerializer = GenericJacksonJsonRedisSerializer.builder()
+            .enableDefaultTyping(...)
+            .writer(...)
+            .build();
 
         // Default configuration
         RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
             .entryTtl(Duration.ofHours(1))
             .serializeKeysWith(...)
             .serializeValuesWith(...)
-            .prefixCacheNameWith("portfolio:");
+            .prefixCacheNameWith(CACHE_KEY_PREFIX);
 
         // Per-cache TTL configuration
         Map<String, RedisCacheConfiguration> cacheConfigs = Map.of(

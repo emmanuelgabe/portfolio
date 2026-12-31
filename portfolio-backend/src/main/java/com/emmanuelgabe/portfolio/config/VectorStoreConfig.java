@@ -1,11 +1,11 @@
 package com.emmanuelgabe.portfolio.config;
 
+import co.elastic.clients.transport.rest5_client.low_level.Rest5Client;
+import co.elastic.clients.transport.rest5_client.low_level.Rest5ClientBuilder;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpHost;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.elasticsearch.client.RestClient;
+import org.apache.hc.core5.http.Header;
+import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.message.BasicHeader;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.elasticsearch.ElasticsearchVectorStore;
@@ -14,6 +14,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+
+import java.nio.charset.StandardCharsets;
 
 /**
  * Vector store configuration for RAG embedding storage in Elasticsearch.
@@ -21,8 +24,8 @@ import org.springframework.context.annotation.Configuration;
  *
  * <p>Creates a dedicated Elasticsearch index for vector embeddings,
  * separate from the full-text search indices managed by Spring Data ES.
- * The RestClient is created inline (not as a bean) to avoid conflicts
- * with the Spring Data Elasticsearch RestClient.</p>
+ * The Rest5Client is created inline (not as a bean) to avoid conflicts
+ * with the Spring Data Elasticsearch client.</p>
  */
 @Slf4j
 @Configuration
@@ -42,7 +45,7 @@ public class VectorStoreConfig {
         log.info("[VECTOR_STORE] Initializing ElasticsearchVectorStore - host={}, port={}, index={}, dimensions={}",
                 host, port, indexName, dimensions);
 
-        RestClient restClient = buildRestClient(host, port, username, password);
+        Rest5Client restClient = buildRestClient(host, port, username, password);
 
         ElasticsearchVectorStoreOptions options = new ElasticsearchVectorStoreOptions();
         options.setIndexName(indexName);
@@ -54,16 +57,13 @@ public class VectorStoreConfig {
                 .build();
     }
 
-    private RestClient buildRestClient(String host, int port, String username, String password) {
-        var builder = RestClient.builder(new HttpHost(host, port, "http"));
+    private Rest5Client buildRestClient(String host, int port, String username, String password) {
+        Rest5ClientBuilder builder = Rest5Client.builder(new HttpHost("http", host, port));
 
         if (password != null && !password.isEmpty()) {
-            BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
-            credentialsProvider.setCredentials(
-                    AuthScope.ANY,
-                    new UsernamePasswordCredentials(username, password));
-            builder.setHttpClientConfigCallback(
-                    httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider));
+            String credentials = HttpHeaders.encodeBasicAuth(username, password, StandardCharsets.UTF_8);
+            Header authorization = new BasicHeader(HttpHeaders.AUTHORIZATION, "Basic " + credentials);
+            builder.setDefaultHeaders(new Header[]{authorization});
         }
 
         return builder.build();
