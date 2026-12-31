@@ -14,7 +14,7 @@
 This section provides documentation of the Portfolio application architecture. The application follows a modern three-tier architecture with Angular frontend, Spring Boot backend, and PostgreSQL database.
 
 **Architecture Overview**:
-- **Frontend**: Angular 18+ standalone components (SPA)
+- **Frontend**: Angular 22 standalone components (SPA)
 - **Backend**: Spring Boot 4.2+ REST API (Java 21)
 - **Database**: PostgreSQL 17 with Flyway migrations
 - **Messaging**: RabbitMQ for async processing
@@ -121,7 +121,7 @@ This section provides documentation of the Portfolio application architecture. T
 
 **File**: [frontend-architecture.md](./frontend-architecture.md)
 
-Angular 18+ architecture with standalone components, routing, state management, and HTTP communication.
+Angular 22 architecture with standalone components, routing, state management, and HTTP communication.
 
 **Topics**:
 - Standalone components (no NgModules)

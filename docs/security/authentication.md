@@ -18,7 +18,7 @@ The Portfolio application uses **stateless JWT (JSON Web Tokens)** authenticatio
 
 **Technology Stack**:
 - **Backend**: Spring Security 7.x + JJWT library
-- **Frontend**: Angular 18 with HTTP interceptors
+- **Frontend**: Angular 22 with HTTP interceptors
 - **Storage**: Database and HttpOnly cookie for refresh tokens, browser memory for access tokens
 
 **Key Features**:

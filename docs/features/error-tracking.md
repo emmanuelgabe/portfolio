@@ -36,8 +36,8 @@ Sentry provides real-time error tracking and monitoring for both backend and fro
 ### 2.1 Dependencies
 
 ```gradle
-implementation 'io.sentry:sentry-spring-boot-starter-jakarta:7.x'
-implementation 'io.sentry:sentry-logback:7.x'
+implementation 'io.sentry:sentry-spring-boot-4-starter:8.x'
+implementation 'io.sentry:sentry-logback:8.x'
 ```
 
 ### 2.2 Captured Errors
@@ -69,8 +69,7 @@ Captured with each error:
 ```json
 {
   "dependencies": {
-    "@sentry/angular": "^8.x",
-    "@sentry/tracing": "^8.x"
+    "@sentry/angular": "^11.x"
   }
 }
 ```
