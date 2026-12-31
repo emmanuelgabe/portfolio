@@ -24,6 +24,11 @@ app:
   admin:
     password-hash: ${ADMIN_PASSWORD_HASH:}
 
+  # Mailbox receiving contact form messages and health alerts
+  # Defaults to the SMTP account that sends them
+  notification:
+    recipient-email: ${NOTIFICATION_RECIPIENT_EMAIL:${spring.mail.username}}
+
   # Cookie configuration
   cookie:
     # Set to false for local development (HTTP), true for production (HTTPS)

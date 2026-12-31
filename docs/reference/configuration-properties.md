@@ -153,6 +153,10 @@ spring:
           auth: true
           starttls:
             enable: true
+
+app:
+  notification:
+    recipient-email: ${NOTIFICATION_RECIPIENT_EMAIL:${spring.mail.username}}
 ```
 
 **Environment Variables**:
@@ -160,6 +164,7 @@ spring:
 - `MAIL_PORT` - SMTP server port (default: 587)
 - `MAIL_USERNAME` - SMTP username (required)
 - `MAIL_APP_PASSWORD` - SMTP password (required)
+- `NOTIFICATION_RECIPIENT_EMAIL` - Mailbox receiving contact form messages and health alerts (default: value of `MAIL_USERNAME`)
 
 ---
 

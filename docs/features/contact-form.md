@@ -160,6 +160,10 @@ spring:
           auth: true
           starttls:
             enable: true
+
+app:
+  notification:
+    recipient-email: ${NOTIFICATION_RECIPIENT_EMAIL:${spring.mail.username}}
 ```
 
 **Redis Configuration**:

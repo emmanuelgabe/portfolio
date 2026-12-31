@@ -43,7 +43,7 @@ public class ContactServiceImpl implements ContactService {
     private final ContactMapper contactMapper;
     private final BusinessMetrics metrics;
 
-    @Value("${spring.mail.username}")
+    @Value("${app.notification.recipient-email}")
     private String recipientEmail;
 
     @Value("${ai.autoreply.enabled:false}")
