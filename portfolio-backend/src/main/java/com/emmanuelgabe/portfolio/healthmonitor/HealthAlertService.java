@@ -34,7 +34,7 @@ public class HealthAlertService {
     private final AtomicReference<Instant> lastAlertAt = new AtomicReference<>();
 
     public HealthAlertService(EventPublisher eventPublisher,
-                              @Value("${spring.mail.username:}") String alertRecipientEmail) {
+                              @Value("${app.notification.recipient-email:}") String alertRecipientEmail) {
         this.eventPublisher = eventPublisher;
         this.alertRecipientEmail = alertRecipientEmail;
     }
