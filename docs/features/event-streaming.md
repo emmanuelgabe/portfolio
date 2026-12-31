@@ -78,6 +78,7 @@ Captures all administrative operations for audit trail and event sourcing.
 | `LOGOUT` | Admin logout |
 | `LOGIN_FAILED` | Failed login attempt |
 | `PASSWORD_CHANGE` | Password changed |
+| `TOKEN_REUSE` | Replaced refresh token used again |
 
 **Event fields:**
 - `action` - Action type

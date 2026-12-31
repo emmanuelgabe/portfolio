@@ -19,10 +19,14 @@ import lombok.ToString;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 /**
  * Refresh token entity for JWT token refresh mechanism
  * Tokens are stored in database to allow revocation
+ *
+ * <p>Each refresh replaces the token by a new one of the same family. A family has at most
+ * one token that is not revoked.</p>
  */
 @Entity
 @Table(name = "refresh_tokens")
@@ -53,6 +57,18 @@ public class RefreshToken {
     @Column(nullable = false)
     private boolean revoked = false;
 
+    /**
+     * Identifier shared by all tokens issued from the same login
+     */
+    @NotNull
+    @Column(nullable = false, updatable = false)
+    private UUID familyId;
+
+    /**
+     * When the token was replaced by its successor, null if it never was
+     */
+    private LocalDateTime rotatedAt;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -65,7 +81,12 @@ public class RefreshToken {
         return !revoked && !isExpired();
     }
 
-    public void revoke() {
+    /**
+     * Mark the token as replaced by its successor. It is revoked as well, but the rotation date
+     * tells a replaced token from one revoked by a logout.
+     */
+    public void markRotated() {
         this.revoked = true;
+        this.rotatedAt = LocalDateTime.now();
     }
 }

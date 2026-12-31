@@ -251,7 +251,8 @@ Returns all available audit actions.
   "LOGIN",
   "LOGOUT",
   "LOGIN_FAILED",
-  "PASSWORD_CHANGE"
+  "PASSWORD_CHANGE",
+  "TOKEN_REUSE"
 ]
 ```
 

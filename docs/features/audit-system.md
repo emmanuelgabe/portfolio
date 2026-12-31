@@ -21,7 +21,7 @@ The audit system provides comprehensive tracking of:
 
 - **Entity operations** - CREATE, UPDATE, DELETE on all entities
 - **Business actions** - PUBLISH, UNPUBLISH, FEATURE, UNFEATURE
-- **Authentication events** - LOGIN, LOGOUT, LOGIN_FAILED, PASSWORD_CHANGE
+- **Authentication events** - LOGIN, LOGOUT, LOGIN_FAILED, PASSWORD_CHANGE, TOKEN_REUSE
 - **Change capture** - Old and new values for UPDATE/DELETE operations
 
 Key capabilities:
@@ -124,6 +124,7 @@ public void deleteProject(Long id) {
 | `LOGOUT` | User logged out | - |
 | `LOGIN_FAILED` | Login attempt failed | - |
 | `PASSWORD_CHANGE` | Password changed | - |
+| `TOKEN_REUSE` | Replaced refresh token used again | - |
 
 ### Entity Types
 

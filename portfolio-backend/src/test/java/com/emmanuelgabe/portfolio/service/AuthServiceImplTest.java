@@ -1,5 +1,6 @@
 package com.emmanuelgabe.portfolio.service;
 
+import com.emmanuelgabe.portfolio.audit.AuditAction;
 import com.emmanuelgabe.portfolio.dto.AuthResponse;
 import com.emmanuelgabe.portfolio.dto.ChangePasswordRequest;
 import com.emmanuelgabe.portfolio.dto.LoginRequest;
@@ -8,6 +9,7 @@ import com.emmanuelgabe.portfolio.entity.User;
 import com.emmanuelgabe.portfolio.entity.UserRole;
 import com.emmanuelgabe.portfolio.exception.InvalidCredentialsException;
 import com.emmanuelgabe.portfolio.exception.InvalidTokenException;
+import com.emmanuelgabe.portfolio.exception.RefreshTokenReuseException;
 import com.emmanuelgabe.portfolio.mapper.UserMapper;
 import com.emmanuelgabe.portfolio.metrics.BusinessMetrics;
 import com.emmanuelgabe.portfolio.repository.UserRepository;
@@ -34,6 +36,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -61,6 +64,9 @@ class AuthServiceImplTest {
 
     @Mock
     private BusinessMetrics metrics;
+
+    @Mock
+    private AuditService auditService;
 
     @Mock
     private Authentication authentication;
@@ -167,9 +173,7 @@ class AuthServiceImplTest {
     @Test
     void should_returnAuthResponse_when_refreshTokenCalledWithValidToken() {
         // Arrange
-        when(refreshTokenService.findByToken("refresh-token-uuid"))
-                .thenReturn(testRefreshToken);
-        when(refreshTokenService.verifyExpiration(testRefreshToken))
+        when(refreshTokenService.rotateToken("old-refresh-token-uuid"))
                 .thenReturn(testRefreshToken);
         when(jwtTokenProvider.generateAccessToken(testUser))
                 .thenReturn("new-access-token-jwt");
@@ -177,7 +181,7 @@ class AuthServiceImplTest {
                 .thenReturn(authResponse);
 
         // Act
-        AuthResponse result = authService.refreshToken("refresh-token-uuid");
+        AuthResponse result = authService.refreshToken("old-refresh-token-uuid");
 
         // Assert
         assertThat(result).isNotNull();
@@ -185,15 +189,14 @@ class AuthServiceImplTest {
         assertThat(result.getRefreshToken()).isEqualTo("refresh-token-uuid");
         assertThat(result.getExpiresIn()).isEqualTo(900000L);
 
-        verify(refreshTokenService, times(1)).findByToken("refresh-token-uuid");
-        verify(refreshTokenService, times(1)).verifyExpiration(testRefreshToken);
+        verify(refreshTokenService, times(1)).rotateToken("old-refresh-token-uuid");
         verify(jwtTokenProvider, times(1)).generateAccessToken(testUser);
     }
 
     @Test
     void should_throwInvalidTokenException_when_refreshTokenCalledWithInvalidToken() {
         // Arrange
-        when(refreshTokenService.findByToken("invalid-token"))
+        when(refreshTokenService.rotateToken("invalid-token"))
                 .thenThrow(new InvalidTokenException("Refresh token not found"));
 
         // Act & Assert
@@ -201,24 +204,22 @@ class AuthServiceImplTest {
                 .isInstanceOf(InvalidTokenException.class)
                 .hasMessage("Invalid or expired refresh token");
 
-        verify(refreshTokenService, times(1)).findByToken("invalid-token");
+        verify(refreshTokenService, times(1)).rotateToken("invalid-token");
     }
 
     @Test
-    void should_throwInvalidTokenException_when_refreshTokenCalledWithExpiredToken() {
+    void should_auditReuse_when_refreshTokenCalledWithStolenToken() {
         // Arrange
-        when(refreshTokenService.findByToken("expired-token"))
-                .thenReturn(testRefreshToken);
-        when(refreshTokenService.verifyExpiration(testRefreshToken))
-                .thenThrow(new InvalidTokenException("Refresh token was expired"));
+        when(refreshTokenService.rotateToken("stolen-token"))
+                .thenThrow(new RefreshTokenReuseException("admin"));
 
         // Act & Assert
-        assertThatThrownBy(() -> authService.refreshToken("expired-token"))
-                .isInstanceOf(InvalidTokenException.class)
+        assertThatThrownBy(() -> authService.refreshToken("stolen-token"))
+                .isExactlyInstanceOf(InvalidTokenException.class)
                 .hasMessage("Invalid or expired refresh token");
 
-        verify(refreshTokenService, times(1)).findByToken("expired-token");
-        verify(refreshTokenService, times(1)).verifyExpiration(testRefreshToken);
+        verify(auditService).logAuthEvent(
+                eq(AuditAction.TOKEN_REUSE), eq("admin"), any(), any(), eq(false), any());
     }
 
     @Test
@@ -226,7 +227,7 @@ class AuthServiceImplTest {
         // Arrange
         DataAccessResourceFailureException failure =
                 new DataAccessResourceFailureException("Connection refused");
-        when(refreshTokenService.findByToken("refresh-token-uuid")).thenThrow(failure);
+        when(refreshTokenService.rotateToken("refresh-token-uuid")).thenThrow(failure);
 
         // Act & Assert
         assertThatThrownBy(() -> authService.refreshToken("refresh-token-uuid"))
@@ -243,7 +244,7 @@ class AuthServiceImplTest {
 
         // Assert
         verify(refreshTokenService, times(1)).findByToken("refresh-token-uuid");
-        verify(refreshTokenService, times(1)).revokeToken("refresh-token-uuid");
+        verify(refreshTokenService, times(1)).revokeTokenFamily("refresh-token-uuid");
     }
 
     @Test

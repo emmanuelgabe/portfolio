@@ -257,6 +257,10 @@ describe('AdminAuditListComponent', () => {
       expect(component.getActionBadgeClass('PASSWORD_CHANGE')).toBe('bg-warning text-dark');
     });
 
+    it('should return bg-danger for TOKEN_REUSE action', () => {
+      expect(component.getActionBadgeClass('TOKEN_REUSE')).toBe('bg-danger');
+    });
+
     it('should return bg-secondary for unknown action', () => {
       expect(component.getActionBadgeClass('UNKNOWN')).toBe('bg-secondary');
     });

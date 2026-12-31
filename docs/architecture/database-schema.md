@@ -221,6 +221,8 @@ CHECK (email ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 | user_id | BIGINT | NOT NULL, FK → users(id) CASCADE | Token owner |
 | expiry_date | TIMESTAMP | NOT NULL | Token expiration |
 | revoked | BOOLEAN | NOT NULL, DEFAULT false | Revocation flag |
+| family_id | UUID | NOT NULL, DEFAULT gen_random_uuid() | Shared by all tokens of the same login |
+| rotated_at | TIMESTAMP | - | When the token was replaced, NULL if it never was |
 | created_at | TIMESTAMP | NOT NULL, DEFAULT NOW | Creation timestamp |
 
 **Indexes**:
@@ -228,6 +230,7 @@ CHECK (email ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 - `idx_refresh_tokens_user_id` - User's tokens
 - `idx_refresh_tokens_expiry_date` - Expiration checks
 - `idx_refresh_tokens_revoked` - Active tokens
+- `idx_refresh_tokens_family_id` - Tokens of a login
 
 ---
 

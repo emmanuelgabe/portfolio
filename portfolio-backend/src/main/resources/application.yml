@@ -10,6 +10,9 @@ app:
     access-token-expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:900000}
     # Refresh token expiration: 7 days (604800000 ms)
     refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
+    # Grace period during which a replaced refresh token is still accepted: 60 seconds (60000 ms)
+    # Must cover the refresh retries of the frontend (about 30 seconds)
+    refresh-token-grace-period: ${JWT_REFRESH_TOKEN_GRACE_PERIOD:60000}
     # Token issuer identifier
     issuer: ${JWT_ISSUER:portfolio-backend}
     # Token audience identifier

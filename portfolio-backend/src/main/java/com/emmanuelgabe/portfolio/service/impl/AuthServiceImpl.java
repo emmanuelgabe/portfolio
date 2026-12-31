@@ -9,6 +9,7 @@ import com.emmanuelgabe.portfolio.entity.RefreshToken;
 import com.emmanuelgabe.portfolio.entity.User;
 import com.emmanuelgabe.portfolio.exception.InvalidCredentialsException;
 import com.emmanuelgabe.portfolio.exception.InvalidTokenException;
+import com.emmanuelgabe.portfolio.exception.RefreshTokenReuseException;
 import com.emmanuelgabe.portfolio.mapper.UserMapper;
 import com.emmanuelgabe.portfolio.metrics.BusinessMetrics;
 import com.emmanuelgabe.portfolio.repository.UserRepository;
@@ -98,13 +99,13 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional(noRollbackFor = InvalidTokenException.class)
     public AuthResponse refreshToken(String refreshTokenStr) {
         log.info("[AUTH_REFRESH] Token refresh attempt");
 
         try {
-            // Find and verify refresh token
-            RefreshToken refreshToken = refreshTokenService.findByToken(refreshTokenStr);
-            refreshToken = refreshTokenService.verifyExpiration(refreshToken);
+            // Verify refresh token and replace it
+            RefreshToken refreshToken = refreshTokenService.rotateToken(refreshTokenStr);
 
             User user = refreshToken.getUser();
             log.debug("[AUTH_REFRESH] Refresh token valid - username={}", user.getUsername());
@@ -122,6 +123,15 @@ public class AuthServiceImpl implements AuthService {
 
             return response;
 
+        } catch (RefreshTokenReuseException ex) {
+            log.warn("[AUTH_REFRESH] Refresh token reuse detected, session revoked - username={}",
+                    ex.getUsername());
+
+            // Audit probable token theft
+            logAuthAudit(AuditAction.TOKEN_REUSE, ex.getUsername(), false, ex.getMessage());
+
+            throw new InvalidTokenException("Invalid or expired refresh token");
+
         } catch (InvalidTokenException ex) {
             log.warn("[AUTH_REFRESH] Token refresh failed - error={}", ex.getMessage());
             throw new InvalidTokenException("Invalid or expired refresh token");
@@ -136,7 +146,7 @@ public class AuthServiceImpl implements AuthService {
             RefreshToken token = refreshTokenService.findByToken(refreshTokenStr);
             String username = token.getUser().getUsername();
 
-            refreshTokenService.revokeToken(refreshTokenStr);
+            refreshTokenService.revokeTokenFamily(refreshTokenStr);
             log.info("[AUTH_LOGOUT] Logout successful");
 
             // Audit logout

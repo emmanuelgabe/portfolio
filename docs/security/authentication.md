@@ -167,44 +167,37 @@ CREATE TABLE refresh_tokens (
 │ Client  │                │   Backend   │               │          │
 └────┬────┘                └──────┬──────┘               └────┬─────┘
      │                            │                           │
-     │ 1. Access token expired    │                           │
-     │    (detected via 401)      │                           │
+     │ 1. Access token expires    │                           │
+     │    (scheduled, or 401)     │                           │
      │                            │                           │
-     │ 2. POST /auth/refresh      │                           │
-     │    {refreshToken}          │                           │
+     │ 2. POST /api/auth/refresh  │                           │
+     │    Cookie: refresh_token   │                           │
      ├───────────────────────────>│                           │
-     │                            │                           │
-     │                            │ 3. Validate refresh token │
+     │                            │ 3. Lock user, read token  │
      │                            ├──────────────────────────>│
      │                            │<──────────────────────────┤
-     │                            │   Token exists & valid    │
-     │                            │                           │
-     │                            │ 4. Delete old token       │
+     │                            │ 4. Mark token as replaced │
+     │                            ├──────────────────────────>│
+     │                            │ 5. Store its successor    │
+     │                            │    (same family, expiry)  │
      │                            ├──────────────────────────>│
      │                            │                           │
-     │                            │ 5. Generate new tokens    │
-     │                            │    (access + refresh)     │
-     │                            │                           │
-     │                            │ 6. Store new refresh token│
-     │                            ├──────────────────────────>│
-     │                            │                           │
-     │ 7. Return new tokens       │                           │
+     │ 6. New access token (body) │                           │
+     │    New refresh token       │                           │
+     │    (HttpOnly cookie)       │                           │
      │<───────────────────────────┤                           │
      │                            │                           │
-     │ 8. Update localStorage     │                           │
-     │                            │                           │
-     │ 9. Retry original request  │                           │
-     │    with new access token   │                           │
+     │ 7. Retry original request  │                           │
      ├───────────────────────────>│                           │
-     │<───────────────────────────┤                           │
-     │    Success                 │                           │
+     │                            │                           │
 ```
 
 **Key Points**:
-- Old refresh token is deleted (single-use)
-- New refresh token is generated and stored
-- Access token is also regenerated
-- Client automatically retries failed request
+- The replaced refresh token is kept until it expires, to detect its reuse
+- The new refresh token keeps the expiry date of the replaced one
+- The client automatically retries the failed request
+
+See [Token Rotation](#token-rotation) for the rules.
 
 ### 3.3 Logout Flow
 
@@ -214,21 +207,18 @@ CREATE TABLE refresh_tokens (
 │ Client  │                │   Backend   │               │          │
 └────┬────┘                └──────┬──────┘               └────┬─────┘
      │                            │                           │
-     │ 1. POST /auth/logout       │                           │
-     │    {refreshToken}          │                           │
-     │    Authorization: Bearer   │                           │
-     ├───────────────────────────>│                           │
+     │ 1. Clear in-memory token   │                           │
+     │    Redirect to login       │                           │
      │                            │                           │
-     │                            │ 2. Delete refresh token   │
+     │ 2. POST /api/auth/logout   │                           │
+     │    Cookie: refresh_token   │                           │
+     ├───────────────────────────>│                           │
+     │                            │ 3. Lock user, revoke all  │
+     │                            │    tokens of the family   │
      │                            ├──────────────────────────>│
      │                            │                           │
-     │ 3. Success response        │                           │
+     │ 4. Cookie cleared          │                           │
      │<───────────────────────────┤                           │
-     │                            │                           │
-     │ 4. Clear localStorage      │                           │
-     │    removeItem(tokens)      │                           │
-     │                            │                           │
-     │ 5. Redirect to login       │                           │
      │                            │                           │
 ```
 
@@ -310,49 +300,30 @@ public boolean validateToken(String token) {
 
 ### Token Rotation
 
-**Refresh Token Rotation** (security best practice):
+Each call to `/api/auth/refresh` replaces the refresh token. All tokens issued from the same
+login share a `family_id`, and a family has at most one active token.
 
-1. When `/auth/refresh` is called:
-   - Old refresh token is validated
-   - Old refresh token is deleted from database
-   - New refresh token is generated and stored
-   - New access token is also generated
+| Token received | Result |
+|----------------|--------|
+| Active | Replaced by a new token of the same family |
+| Replaced less than 60 seconds ago | The active token of the family is returned |
+| Replaced more than 60 seconds ago | Reuse: the family is revoked, `TOKEN_REUSE` is audited, 401 |
+| Revoked, expired or unknown | 401 |
 
-2. This prevents:
-   - Refresh token reuse attacks
-   - Stolen token exploitation
-   - Long-term token persistence
+**Grace period**: several tabs can refresh at the same time, and a response can be lost before the
+client retries. It is set by `app.jwt.refresh-token-grace-period` (60000 ms) and must cover the
+refresh retries of the frontend.
 
-**Implementation**:
-```java
-public AuthResponse refreshTokens(RefreshTokenRequest request) {
-    String refreshToken = request.getRefreshToken();
+**Reuse detection**: only the session concerned is revoked. The other sessions of the user stay open.
 
-    // Validate token
-    if (!jwtTokenProvider.validateToken(refreshToken)) {
-        throw new InvalidTokenException("Invalid refresh token");
-    }
+**Session lifetime**: rotation does not extend the session. It ends 7 days after login.
 
-    // Get username from token
-    String username = jwtTokenProvider.getUsernameFromToken(refreshToken);
+**Concurrency**: refresh, logout and password change lock the user row, so a revocation cannot miss
+a token being created by a concurrent refresh.
 
-    // Delete old refresh token (single-use)
-    refreshTokenRepository.deleteByToken(refreshToken);
+**Cleanup**: `RefreshTokenCleanupScheduler` deletes expired tokens daily at 3:45 AM.
 
-    // Generate new tokens
-    User user = userRepository.findByUsername(username)
-        .orElseThrow(() -> new UserNotFoundException("User not found"));
-
-    String newAccessToken = jwtTokenProvider.generateAccessToken(user);
-    String newRefreshToken = jwtTokenProvider.generateRefreshToken(user.getUsername());
-
-    // Store new refresh token
-    RefreshToken newToken = new RefreshToken(newRefreshToken, user);
-    refreshTokenRepository.save(newToken);
-
-    return new AuthResponse(newAccessToken, newRefreshToken);
-}
-```
+**Implementation**: `RefreshTokenServiceImpl.rotateToken()`
 
 ### User Details Loading
 
