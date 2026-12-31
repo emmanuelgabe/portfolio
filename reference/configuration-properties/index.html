@@ -3368,12 +3368,17 @@
 </span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">          </span><span class="nt">auth</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">          </span><span class="nt">starttls</span><span class="p">:</span>
 </span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">            </span><span class="nt">enable</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="nt">app</span><span class="p">:</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span><span class="nt">notification</span><span class="p">:</span>
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">    </span><span class="nt">recipient-email</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${NOTIFICATION_RECIPIENT_EMAIL:${spring.mail.username}}</span>
 </span></code></pre></div>
 <p><strong>Environment Variables</strong>:
 - <code>MAIL_HOST</code> - SMTP server host (default: smtp.gmail.com)
 - <code>MAIL_PORT</code> - SMTP server port (default: 587)
 - <code>MAIL_USERNAME</code> - SMTP username (required)
-- <code>MAIL_APP_PASSWORD</code> - SMTP password (required)</p>
+- <code>MAIL_APP_PASSWORD</code> - SMTP password (required)
+- <code>NOTIFICATION_RECIPIENT_EMAIL</code> - Mailbox receiving contact form messages and health alerts (default: value of <code>MAIL_USERNAME</code>)</p>
 <hr />
 <h2 id="7-server">7. Server<a class="headerlink" href="#7-server" title="Permanent link">&para;</a></h2>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">server</span><span class="p">:</span>
