@@ -110,7 +110,7 @@ The CI/CD pipeline consists of five automated workflows:
 
 **Test Job:**
 - Checkout source code
-- Set up Node.js 20 with npm caching
+- Set up Node.js 24 with npm caching
 - Install dependencies with `npm ci`
 - Run Karma tests with ChromeHeadless
 - Generate code coverage reports

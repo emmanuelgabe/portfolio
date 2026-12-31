@@ -1,4 +1,4 @@
-FROM node:20.19.2-alpine3.20 AS build
+FROM node:24.24.0-alpine3.25 AS build
 
 # Accept build arguments
 ARG VERSION=0.0.1-SNAPSHOT
