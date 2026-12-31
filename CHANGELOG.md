@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.0] - 2026-12-31
+
+### Added
+- `NOTIFICATION_RECIPIENT_EMAIL` setting: mailbox receiving contact messages and health alerts, set to the public contact address in production and to the SMTP account by default
+
+### Changed
+- Backend upgraded to Spring Boot 4.2.1 (Spring Framework 7, Security 7, Batch 6, Hibernate 7) with Jackson 3 and Spring AI 2.1.1, without change to the API responses
+- Elasticsearch upgraded to 9.5.9
+- Database migration V35: Spring Batch job sequence renamed as expected by Spring Batch 6
+- Redis cache keys use the `portfolio:v2:` prefix
+
+### Fixed
+- Replies to a contact message go to the visitor instead of the account that sends the emails
+- Replies to an automatic answer go to the notification mailbox
+- Chatbot can list the published articles: the tool was ignored by Spring AI
+
+### Security
+- Vulnerable npm transitive dependencies patched
+
+### Dependencies
+- springdoc 3.3.1, Sentry 8.69.1, Resilience4j for Spring Boot 4, Logstash Logback Encoder 9.0
+- Tests: `@MockBean` replaced by `@MockitoBean`, Testcontainers removed
+
+---
+
 ## [1.4.0] - 2026-12-31
 
 ### Added
