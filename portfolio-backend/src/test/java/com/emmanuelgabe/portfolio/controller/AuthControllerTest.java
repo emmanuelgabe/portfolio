@@ -8,19 +8,19 @@ import com.emmanuelgabe.portfolio.entity.UserRole;
 import com.emmanuelgabe.portfolio.exception.InvalidCredentialsException;
 import com.emmanuelgabe.portfolio.exception.InvalidTokenException;
 import com.emmanuelgabe.portfolio.service.AuthService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
@@ -48,7 +48,7 @@ class AuthControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @MockitoBean
     private AuthService authService;
@@ -91,7 +91,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                        .content(jsonMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username", is("admin")))
                 .andExpect(jsonPath("$.role", is("ROLE_ADMIN")))
@@ -116,7 +116,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                        .content(jsonMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status", is(401)))
                 .andExpect(jsonPath("$.message").isNotEmpty());
@@ -132,7 +132,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                        .content(jsonMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -144,7 +144,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
+                        .content(jsonMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -271,7 +271,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/change-password")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(changePasswordRequest)))
+                        .content(jsonMapper.writeValueAsString(changePasswordRequest)))
                 .andExpect(status().isOk());
 
         verify(authService, times(1)).changePassword(eq("admin"), any(ChangePasswordRequest.class));
@@ -287,7 +287,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/change-password")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(changePasswordRequest)))
+                        .content(jsonMapper.writeValueAsString(changePasswordRequest)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status", is(401)))
                 .andExpect(jsonPath("$.message").isNotEmpty());
@@ -305,7 +305,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/change-password")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(changePasswordRequest)))
+                        .content(jsonMapper.writeValueAsString(changePasswordRequest)))
                 .andExpect(status().isBadRequest());
 
         verify(authService, times(1)).changePassword(eq("admin"), any(ChangePasswordRequest.class));
@@ -320,7 +320,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/change-password")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(changePasswordRequest)))
+                        .content(jsonMapper.writeValueAsString(changePasswordRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -333,7 +333,7 @@ class AuthControllerTest {
         // Act & Assert
         mockMvc.perform(post("/api/auth/change-password")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(changePasswordRequest)))
+                        .content(jsonMapper.writeValueAsString(changePasswordRequest)))
                 .andExpect(status().isBadRequest());
     }
 }

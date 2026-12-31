@@ -5,13 +5,13 @@ import com.emmanuelgabe.portfolio.repository.ArticleImageRepository;
 import com.emmanuelgabe.portfolio.repository.ProjectImageRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.explore.JobExplorer;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,8 +35,8 @@ import java.util.Map;
 @ConditionalOnProperty(name = "batch.enabled", havingValue = "true", matchIfMissing = false)
 public class AdminBatchController {
 
-    private final JobLauncher jobLauncher;
-    private final JobExplorer jobExplorer;
+    private final JobOperator jobOperator;
+    private final JobRepository jobRepository;
     private final Job imageReprocessingJob;
     private final ProjectImageRepository projectImageRepository;
     private final ArticleImageRepository articleImageRepository;
@@ -81,16 +81,16 @@ public class AdminBatchController {
                     .addString("triggeredBy", "admin-api")
                     .toJobParameters();
 
-            JobExecution execution = jobLauncher.run(imageReprocessingJob, params);
+            JobExecution execution = jobOperator.start(imageReprocessingJob, params);
 
             Map<String, Object> response = new HashMap<>();
-            response.put("jobId", execution.getJobId());
+            response.put("jobId", execution.getJobInstance().getId());
             response.put("status", execution.getStatus().toString());
             response.put("startTime", execution.getStartTime());
             response.put("exitCode", execution.getExitStatus().getExitCode());
 
             log.info("[RUN_BATCH_JOB] Job completed - jobId={}, status={}, exitCode={}",
-                    execution.getJobId(), execution.getStatus(), execution.getExitStatus().getExitCode());
+                    execution.getJobInstance().getId(), execution.getStatus(), execution.getExitStatus().getExitCode());
 
             return ResponseEntity.ok(response);
 
@@ -117,7 +117,7 @@ public class AdminBatchController {
 
         Map<String, Object> response = new HashMap<>();
 
-        List<JobInstance> instances = jobExplorer.findJobInstancesByJobName(
+        List<JobInstance> instances = jobRepository.getJobInstances(
                 "imageReprocessingJob", 0, 1);
 
         if (instances.isEmpty()) {
@@ -131,10 +131,10 @@ public class AdminBatchController {
         }
 
         JobInstance lastInstance = instances.get(0);
-        List<JobExecution> executions = jobExplorer.getJobExecutions(lastInstance);
+        List<JobExecution> executions = jobRepository.getJobExecutions(lastInstance);
 
         if (executions.isEmpty()) {
-            response.put("lastJobId", lastInstance.getInstanceId());
+            response.put("lastJobId", lastInstance.getId());
             response.put("lastJobStatus", null);
             response.put("lastJobDate", null);
             response.put("processedCount", 0);
@@ -144,7 +144,7 @@ public class AdminBatchController {
 
         JobExecution lastExecution = executions.get(0);
 
-        response.put("lastJobId", lastExecution.getJobId());
+        response.put("lastJobId", lastExecution.getJobInstance().getId());
         response.put("lastJobStatus", lastExecution.getStatus().toString());
         response.put("lastJobDate", lastExecution.getStartTime());
         response.put("exitCode", lastExecution.getExitStatus().getExitCode());
@@ -161,7 +161,7 @@ public class AdminBatchController {
         response.put("errorCount", errorCount);
 
         log.info("[GET_LAST_JOB] Last job found - jobId={}, status={}, processed={}",
-                lastExecution.getJobId(), lastExecution.getStatus(), processedCount);
+                lastExecution.getJobInstance().getId(), lastExecution.getStatus(), processedCount);
 
         return ResponseEntity.ok(response);
     }

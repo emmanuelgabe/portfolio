@@ -5,18 +5,18 @@ import com.emmanuelgabe.portfolio.dto.SiteConfigurationResponse;
 import com.emmanuelgabe.portfolio.dto.UpdateSiteConfigurationRequest;
 import com.emmanuelgabe.portfolio.exception.ResourceNotFoundException;
 import com.emmanuelgabe.portfolio.service.SiteConfigurationService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
 
@@ -45,7 +45,7 @@ class AdminSiteConfigurationControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @MockitoBean
     private SiteConfigurationService siteConfigurationService;
@@ -124,7 +124,7 @@ class AdminSiteConfigurationControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/configuration")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateRequest)))
+                        .content(jsonMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id", is(1)))
@@ -143,7 +143,7 @@ class AdminSiteConfigurationControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/configuration")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateRequest)))
+                        .content(jsonMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -156,7 +156,7 @@ class AdminSiteConfigurationControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/configuration")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateRequest)))
+                        .content(jsonMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -169,7 +169,7 @@ class AdminSiteConfigurationControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/configuration")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateRequest)))
+                        .content(jsonMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -183,7 +183,7 @@ class AdminSiteConfigurationControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/configuration")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updateRequest)))
+                        .content(jsonMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isNotFound());
 
         verify(siteConfigurationService).updateSiteConfiguration(any(UpdateSiteConfigurationRequest.class));

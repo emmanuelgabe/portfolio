@@ -2,7 +2,6 @@ package com.emmanuelgabe.portfolio.security;
 
 import com.emmanuelgabe.portfolio.metrics.BusinessMetrics;
 import com.emmanuelgabe.portfolio.service.AuthRateLimitService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -44,14 +44,14 @@ class AuthRateLimitFilterTest {
     @Mock
     private FilterChain filterChain;
 
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     private AuthRateLimitFilter authRateLimitFilter;
 
     @BeforeEach
     void setUp() {
-        objectMapper = new ObjectMapper();
-        authRateLimitFilter = new AuthRateLimitFilter(authRateLimitService, metrics, objectMapper);
+        jsonMapper = new JsonMapper();
+        authRateLimitFilter = new AuthRateLimitFilter(authRateLimitService, metrics, jsonMapper);
     }
 
     // ========== shouldNotFilter Tests ==========

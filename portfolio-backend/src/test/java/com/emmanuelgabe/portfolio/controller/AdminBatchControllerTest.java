@@ -7,20 +7,20 @@ import com.emmanuelgabe.portfolio.repository.ProjectImageRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobInstance;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.explore.JobExplorer;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.StepExecution;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
@@ -49,10 +49,10 @@ class AdminBatchControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private JobLauncher jobLauncher;
+    private JobOperator jobOperator;
 
     @MockitoBean
-    private JobExplorer jobExplorer;
+    private JobRepository jobRepository;
 
     @MockitoBean
     private Job imageReprocessingJob;
@@ -100,12 +100,14 @@ class AdminBatchControllerTest {
     @WithMockUser(roles = "ADMIN")
     void should_returnJobDetails_when_runImageReprocessingJobCalledByAdmin() throws Exception {
         // Arrange
+        JobInstance executedInstance = mock(JobInstance.class);
+        when(executedInstance.getId()).thenReturn(123L);
         JobExecution mockExecution = mock(JobExecution.class);
-        when(mockExecution.getJobId()).thenReturn(123L);
+        when(mockExecution.getJobInstance()).thenReturn(executedInstance);
         when(mockExecution.getStatus()).thenReturn(BatchStatus.COMPLETED);
         when(mockExecution.getExitStatus()).thenReturn(ExitStatus.COMPLETED);
 
-        when(jobLauncher.run(any(Job.class), any(JobParameters.class))).thenReturn(mockExecution);
+        when(jobOperator.start(any(Job.class), any(JobParameters.class))).thenReturn(mockExecution);
 
         // Act & Assert
         mockMvc.perform(post("/api/admin/batch/image-reprocessing/run"))
@@ -119,7 +121,7 @@ class AdminBatchControllerTest {
     @WithMockUser(roles = "ADMIN")
     void should_returnError_when_runJobFails() throws Exception {
         // Arrange
-        when(jobLauncher.run(any(Job.class), any(JobParameters.class)))
+        when(jobOperator.start(any(Job.class), any(JobParameters.class)))
                 .thenThrow(new RuntimeException("Job execution failed"));
 
         // Act & Assert
@@ -136,10 +138,12 @@ class AdminBatchControllerTest {
     void should_returnLastJobInfo_when_getLastJobExecutionCalledWithExistingJob() throws Exception {
         // Arrange
         JobInstance mockInstance = mock(JobInstance.class);
-        when(mockInstance.getInstanceId()).thenReturn(1L);
+        when(mockInstance.getId()).thenReturn(1L);
 
+        JobInstance executedInstance = mock(JobInstance.class);
+        when(executedInstance.getId()).thenReturn(123L);
         JobExecution mockExecution = mock(JobExecution.class);
-        when(mockExecution.getJobId()).thenReturn(123L);
+        when(mockExecution.getJobInstance()).thenReturn(executedInstance);
         when(mockExecution.getStatus()).thenReturn(BatchStatus.COMPLETED);
         when(mockExecution.getStartTime()).thenReturn(LocalDateTime.of(2025, 1, 15, 10, 30));
         when(mockExecution.getExitStatus()).thenReturn(ExitStatus.COMPLETED);
@@ -149,9 +153,9 @@ class AdminBatchControllerTest {
         when(mockStep.getSkipCount()).thenReturn(2L);
         when(mockExecution.getStepExecutions()).thenReturn(Collections.singleton(mockStep));
 
-        when(jobExplorer.findJobInstancesByJobName("imageReprocessingJob", 0, 1))
+        when(jobRepository.getJobInstances("imageReprocessingJob", 0, 1))
                 .thenReturn(List.of(mockInstance));
-        when(jobExplorer.getJobExecutions(mockInstance)).thenReturn(List.of(mockExecution));
+        when(jobRepository.getJobExecutions(mockInstance)).thenReturn(List.of(mockExecution));
 
         // Act & Assert
         mockMvc.perform(get("/api/admin/batch/image-reprocessing/last"))
@@ -167,7 +171,7 @@ class AdminBatchControllerTest {
     @WithMockUser(roles = "ADMIN")
     void should_returnNullValues_when_getLastJobExecutionCalledWithNoJobs() throws Exception {
         // Arrange
-        when(jobExplorer.findJobInstancesByJobName("imageReprocessingJob", 0, 1))
+        when(jobRepository.getJobInstances("imageReprocessingJob", 0, 1))
                 .thenReturn(Collections.emptyList());
 
         // Act & Assert
@@ -185,11 +189,11 @@ class AdminBatchControllerTest {
     void should_returnInstanceOnly_when_getLastJobExecutionCalledWithNoExecutions() throws Exception {
         // Arrange
         JobInstance mockInstance = mock(JobInstance.class);
-        when(mockInstance.getInstanceId()).thenReturn(1L);
+        when(mockInstance.getId()).thenReturn(1L);
 
-        when(jobExplorer.findJobInstancesByJobName("imageReprocessingJob", 0, 1))
+        when(jobRepository.getJobInstances("imageReprocessingJob", 0, 1))
                 .thenReturn(List.of(mockInstance));
-        when(jobExplorer.getJobExecutions(mockInstance)).thenReturn(Collections.emptyList());
+        when(jobRepository.getJobExecutions(mockInstance)).thenReturn(Collections.emptyList());
 
         // Act & Assert
         mockMvc.perform(get("/api/admin/batch/image-reprocessing/last"))

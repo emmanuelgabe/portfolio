@@ -1,35 +1,35 @@
 package com.emmanuelgabe.portfolio.config;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 
 import java.time.Duration;
 import java.util.Map;
 
 @Configuration
+@EnableCaching
 public class CacheConfig {
+
+    /**
+     * Versioned so that values written by an incompatible serializer are never read back.
+     * Change the version whenever the serialization format of cached values changes.
+     */
+    static final String CACHE_KEY_PREFIX = "portfolio:v2:";
 
     @Bean
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-
-        // Use EVERYTHING typing to properly wrap all values including arrays/lists
-        // PROPERTY format embeds type info as @class property which is more compatible
-        objectMapper.activateDefaultTyping(
-                BasicPolymorphicTypeValidator.builder()
+        // Type information is stored with every value so that cached DTOs and immutable lists
+        // can be read back. Only the types listed here may be instantiated from the cache.
+        GenericJacksonJsonRedisSerializer jsonSerializer = GenericJacksonJsonRedisSerializer.builder()
+                .enableDefaultTyping(BasicPolymorphicTypeValidator.builder()
                         .allowIfSubTypeIsArray()
                         .allowIfSubType("com.emmanuelgabe.portfolio.dto.")
                         .allowIfSubType("com.emmanuelgabe.portfolio.entity.")
@@ -37,13 +37,11 @@ public class CacheConfig {
                         .allowIfSubType("java.time.")
                         .allowIfSubType("java.lang.")
                         .allowIfSubType("[L")  // Allow array types
-                        .build(),
-                ObjectMapper.DefaultTyping.EVERYTHING,
-                JsonTypeInfo.As.PROPERTY
-        );
-
-        GenericJackson2JsonRedisSerializer jsonSerializer =
-                new GenericJackson2JsonRedisSerializer(objectMapper);
+                        .build())
+                // Without a declared root type, final classes such as immutable lists are written
+                // without type information and cannot be deserialized.
+                .writer((mapper, source) -> mapper.writerFor(Object.class).writeValueAsBytes(source))
+                .build();
 
         RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(Duration.ofHours(1))
@@ -52,7 +50,7 @@ public class CacheConfig {
                         .fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair
                         .fromSerializer(jsonSerializer))
-                .prefixCacheNameWith("portfolio:");
+                .prefixCacheNameWith(CACHE_KEY_PREFIX);
 
         Map<String, RedisCacheConfiguration> cacheConfigs = Map.of(
                 "siteConfig", defaultConfig.entryTtl(Duration.ofHours(6)),

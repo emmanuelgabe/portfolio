@@ -107,8 +107,8 @@ spring:
     name: portfolio-backend
   autoconfigure:
     exclude:
-      - org.springframework.boot.autoconfigure.data.elasticsearch.ElasticsearchRepositoriesAutoConfiguration
-      - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchClientAutoConfiguration
+      - org.springframework.boot.data.elasticsearch.autoconfigure.DataElasticsearchRepositoriesAutoConfiguration
+      - org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchClientAutoConfiguration
   ai:
     google:
       genai:
@@ -122,6 +122,12 @@ spring:
           text:
             options:
               model: ${AI_EMBEDDING_MODEL:gemini-embedding-001}
+
+  # JSON configuration
+  jackson:
+    # Jackson 3 builds DTOs through their all-args constructor, which drops field defaults and
+    # rejects omitted primitives. Keep the Jackson 2 behavior so that the API contract is unchanged.
+    use-jackson2-defaults: true
 
   # Internationalization (i18n) configuration
   messages:
@@ -191,7 +197,7 @@ spring:
         retry:
           enabled: true
           initial-interval: 1000ms
-          max-attempts: 3
+          max-retries: 2  # 3 delivery attempts in total
           max-interval: 10000ms
           multiplier: 2.0
 
@@ -206,7 +212,7 @@ management:
         include: health,info,prometheus,metrics,caches
   endpoint:
     prometheus:
-      enabled: true
+      access: unrestricted
     health:
       show-details: when-authorized
   metrics:
@@ -321,7 +327,8 @@ spring.graphql:
   graphiql:
     enabled: ${GRAPHQL_GRAPHIQL_ENABLED:true}
     path: /graphiql
-  path: /graphql
+  http:
+    path: /graphql
   schema:
     locations: classpath:graphql/
     printer:
@@ -333,12 +340,12 @@ spring.kafka:
   bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
   producer:
     key-serializer: org.apache.kafka.common.serialization.StringSerializer
-    value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
     properties:
       spring.json.add.type.headers: false
   consumer:
     key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-    value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+    value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
     auto-offset-reset: earliest
     properties:
       spring.json.trusted.packages: com.emmanuelgabe.portfolio.kafka.event

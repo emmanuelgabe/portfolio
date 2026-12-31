@@ -33,13 +33,13 @@ The Portfolio Application is a full-stack web application built with a modern th
 | Layer | Technology | Version |
 |-------|-----------|---------|
 | Frontend | Angular | 18 LTS |
-| Backend | Spring Boot (Java) | 3.4+ (Java 21) |
+| Backend | Spring Boot (Java) | 4.2+ (Java 21) |
 | Database | PostgreSQL | 17 |
 | Cache | Redis | 7 |
 | Message Queue | RabbitMQ | 3.12 |
 | Event Streaming | Kafka | 3.5 |
 | Search | Elasticsearch | 8.x |
-| AI | Spring AI + Google Gemini | 1.0 |
+| AI | Spring AI + Google Gemini | 2.1 |
 | Reverse Proxy | Nginx | 1.27 |
 | Containerization | Docker & Docker Compose | 20.10+ |
 | CI/CD | GitHub Actions | N/A |

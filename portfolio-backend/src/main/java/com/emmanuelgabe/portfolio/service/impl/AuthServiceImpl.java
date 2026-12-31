@@ -29,6 +29,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
+
 /**
  * Implementation of AuthService interface
  * Handles business logic for authentication and token management
@@ -65,7 +67,7 @@ public class AuthServiceImpl implements AuthService {
                     )
             );
 
-            User user = (User) authentication.getPrincipal();
+            User user = (User) Objects.requireNonNull(authentication.getPrincipal());
             log.debug("[AUTH_LOGIN] Authentication successful - username={}, role={}",
                     user.getUsername(), user.getRole());
 

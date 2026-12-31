@@ -1,7 +1,5 @@
 package com.emmanuelgabe.portfolio.chat;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -10,6 +8,8 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.http.codec.ServerSentEvent;
 import reactor.core.publisher.Flux;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,7 @@ public class RagChatService implements ChatService {
             "D\u00e9sol\u00e9, je ne peux pas r\u00e9pondre en ce moment. Merci de r\u00e9essayer "
             + "ou d'utiliser le formulaire de contact.";
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final JsonMapper JSON_MAPPER = new JsonMapper();
 
     private final ChatClient chatClient;
     private final ConversationHistoryStore historyStore;
@@ -228,8 +228,8 @@ public class RagChatService implements ChatService {
 
     private static String toJson(Object value) {
         try {
-            return OBJECT_MAPPER.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+            return JSON_MAPPER.writeValueAsString(value);
+        } catch (JacksonException e) {
             log.warn("[CHAT] JSON serialization failed", e);
             return "{}";
         }

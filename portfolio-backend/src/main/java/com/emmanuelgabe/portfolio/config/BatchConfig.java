@@ -1,8 +1,8 @@
 package com.emmanuelgabe.portfolio.config;
 
-import org.springframework.boot.autoconfigure.batch.BatchDataSourceScriptDatabaseInitializer;
-import org.springframework.boot.autoconfigure.batch.BatchProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.batch.jdbc.autoconfigure.BatchDataSourceScriptDatabaseInitializer;
+import org.springframework.boot.batch.jdbc.autoconfigure.BatchJdbcProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -24,7 +24,7 @@ public class BatchConfig {
      */
     @Bean
     BatchDataSourceScriptDatabaseInitializer batchDataSourceInitializer(
-            DataSource dataSource, BatchProperties properties) {
-        return new BatchDataSourceScriptDatabaseInitializer(dataSource, properties.getJdbc());
+            DataSource dataSource, BatchJdbcProperties properties) {
+        return new BatchDataSourceScriptDatabaseInitializer(dataSource, properties);
     }
 }

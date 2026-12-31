@@ -2,11 +2,11 @@ package com.emmanuelgabe.portfolio.batch;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "batch.enabled", havingValue = "true", matchIfMissing = false)
 public class BatchJobScheduler {
 
-    private final JobLauncher jobLauncher;
+    private final JobOperator jobOperator;
     private final Job auditCleanupJob;
     private final Job auditReportJob;
     private final Job statsAggregationJob;
@@ -52,7 +52,7 @@ public class BatchJobScheduler {
                     .addLong("timestamp", System.currentTimeMillis())
                     .toJobParameters();
 
-            JobExecution execution = jobLauncher.run(auditCleanupJob, params);
+            JobExecution execution = jobOperator.start(auditCleanupJob, params);
 
             log.info("[BATCH_SCHEDULER] Audit cleanup job completed - status={}, exitCode={}",
                     execution.getStatus(), execution.getExitStatus().getExitCode());
@@ -75,7 +75,7 @@ public class BatchJobScheduler {
                     .addLong("timestamp", System.currentTimeMillis())
                     .toJobParameters();
 
-            JobExecution execution = jobLauncher.run(auditReportJob, params);
+            JobExecution execution = jobOperator.start(auditReportJob, params);
 
             log.info("[BATCH_SCHEDULER] Audit report job completed - status={}, exitCode={}",
                     execution.getStatus(), execution.getExitStatus().getExitCode());
@@ -98,7 +98,7 @@ public class BatchJobScheduler {
                     .addLong("timestamp", System.currentTimeMillis())
                     .toJobParameters();
 
-            JobExecution execution = jobLauncher.run(statsAggregationJob, params);
+            JobExecution execution = jobOperator.start(statsAggregationJob, params);
 
             log.info("[BATCH_SCHEDULER] Stats aggregation job completed - status={}, exitCode={}",
                     execution.getStatus(), execution.getExitStatus().getExitCode());
@@ -121,7 +121,7 @@ public class BatchJobScheduler {
                     .addLong("timestamp", System.currentTimeMillis())
                     .toJobParameters();
 
-            JobExecution execution = jobLauncher.run(sitemapGenerationJob, params);
+            JobExecution execution = jobOperator.start(sitemapGenerationJob, params);
 
             log.info("[BATCH_SCHEDULER] Sitemap generation job completed - status={}, exitCode={}",
                     execution.getStatus(), execution.getExitStatus().getExitCode());
@@ -144,7 +144,7 @@ public class BatchJobScheduler {
                     .addLong("timestamp", System.currentTimeMillis())
                     .toJobParameters();
 
-            JobExecution execution = jobLauncher.run(searchReindexJob, params);
+            JobExecution execution = jobOperator.start(searchReindexJob, params);
 
             log.info("[BATCH_SCHEDULER] Search reindex job completed - status={}, exitCode={}",
                     execution.getStatus(), execution.getExitStatus().getExitCode());
@@ -173,7 +173,7 @@ public class BatchJobScheduler {
                     .addLong("timestamp", System.currentTimeMillis())
                     .toJobParameters();
 
-            JobExecution execution = jobLauncher.run(embeddingIngestionJob, params);
+            JobExecution execution = jobOperator.start(embeddingIngestionJob, params);
 
             log.info("[BATCH_SCHEDULER] Embedding ingestion job completed - status={}, exitCode={}",
                     execution.getStatus(), execution.getExitStatus().getExitCode());

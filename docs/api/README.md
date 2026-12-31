@@ -19,7 +19,7 @@
 This document provides an overview of the Portfolio REST API. The API follows RESTful principles and uses JSON for request and response payloads.
 
 **API Version**: 1.0
-**Base Technology**: Spring Boot 3.x REST API
+**Base Technology**: Spring Boot 4.x REST API
 **Authentication**: JWT (JSON Web Tokens)
 
 ---

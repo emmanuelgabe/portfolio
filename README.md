@@ -64,7 +64,7 @@ flowchart TB
 
     subgraph Application["Application Layer"]
         FE["Angular 18<br/>Frontend"]
-        BE["Spring Boot 3<br/>Backend"]
+        BE["Spring Boot 4<br/>Backend"]
     end
 
     subgraph Data["Data Layer"]

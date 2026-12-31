@@ -22,12 +22,13 @@ public final class AuditLogSpecification {
      * @return the combined specification
      */
     public static Specification<AuditLog> withFilter(AuditLogFilter filter) {
-        return Specification.where(hasAction(filter.getAction()))
-                .and(hasEntityType(filter.getEntityType()))
-                .and(hasEntityId(filter.getEntityId()))
-                .and(hasUsername(filter.getUsername()))
-                .and(hasSuccess(filter.getSuccess()))
-                .and(createdBetween(filter.getStartDate(), filter.getEndDate()));
+        return Specification.allOf(
+                hasAction(filter.getAction()),
+                hasEntityType(filter.getEntityType()),
+                hasEntityId(filter.getEntityId()),
+                hasUsername(filter.getUsername()),
+                hasSuccess(filter.getSuccess()),
+                createdBetween(filter.getStartDate(), filter.getEndDate()));
     }
 
     /**

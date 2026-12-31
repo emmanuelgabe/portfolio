@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Uses class-level {@code @RabbitListener} + per-type {@code @RabbitHandler}
  * so Spring AMQP routes each payload class to the correct method based on the
- * {@code __TypeId__} header set by {@link org.springframework.amqp.support.converter.Jackson2JsonMessageConverter}.</p>
+ * {@code __TypeId__} header set by {@link org.springframework.amqp.support.converter.JacksonJsonMessageConverter}.</p>
  */
 @Slf4j
 @Component

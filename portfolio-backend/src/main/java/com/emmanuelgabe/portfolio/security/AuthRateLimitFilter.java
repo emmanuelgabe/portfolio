@@ -3,7 +3,6 @@ package com.emmanuelgabe.portfolio.security;
 import com.emmanuelgabe.portfolio.metrics.BusinessMetrics;
 import com.emmanuelgabe.portfolio.service.AuthRateLimitService;
 import com.emmanuelgabe.portfolio.util.IpAddressExtractor;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -34,7 +34,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 
     private final AuthRateLimitService authRateLimitService;
     private final BusinessMetrics metrics;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
     @Override
     protected void doFilterInternal(
@@ -98,7 +98,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         errorResponse.put("message", message);
         errorResponse.put("timestamp", LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME));
 
-        objectMapper.writeValue(response.getWriter(), errorResponse);
+        jsonMapper.writeValue(response.getWriter(), errorResponse);
     }
 
     @Override

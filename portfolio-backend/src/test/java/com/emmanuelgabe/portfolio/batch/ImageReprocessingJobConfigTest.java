@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.batch.infrastructure.item.Chunk;
 
 import java.nio.file.Path;
 import java.util.Collections;
@@ -184,7 +185,7 @@ class ImageReprocessingJobConfigTest {
 
         // Act
         var writer = config.imageReprocessingWriter();
-        writer.write(new org.springframework.batch.item.Chunk<>(List.of(item)));
+        writer.write(new Chunk<>(List.of(item)));
 
         // Assert
         verify(imageProcessorService).reprocessFromOriginal(
@@ -212,7 +213,7 @@ class ImageReprocessingJobConfigTest {
 
         // Act
         var writer = config.imageReprocessingWriter();
-        writer.write(new org.springframework.batch.item.Chunk<>(List.of(item)));
+        writer.write(new Chunk<>(List.of(item)));
 
         // Assert
         verify(imageProcessorService).reprocessFromOriginal(

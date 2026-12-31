@@ -6,18 +6,15 @@ import com.emmanuelgabe.portfolio.healthmonitor.action.ActionStatus;
 import com.emmanuelgabe.portfolio.healthmonitor.tools.DockerServiceResolver;
 import com.emmanuelgabe.portfolio.repository.HealthProposedActionRepository;
 import com.emmanuelgabe.portfolio.service.SearchService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.model.Container;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.redis.connection.RedisConnection;
@@ -25,6 +22,9 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ import java.util.Optional;
 @ConditionalOnProperty(name = "ai.health-monitor.enabled", havingValue = "true")
 public class ActionExecutorImpl implements ActionExecutor {
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final JsonMapper JSON_MAPPER = new JsonMapper();
     private static final TypeReference<Map<String, Object>> PARAMS_TYPE = new TypeReference<>() { };
 
     private final HealthProposedActionRepository actionRepository;
@@ -53,7 +53,7 @@ public class ActionExecutorImpl implements ActionExecutor {
     private final RedisConnectionFactory redisConnectionFactory;
     private final RabbitTemplate rabbitTemplate;
     private final SearchService searchService;
-    private final ObjectProvider<JobLauncher> jobLauncherProvider;
+    private final ObjectProvider<JobOperator> jobOperatorProvider;
     private final ObjectProvider<Job> imageReprocessingJobProvider;
     private final DockerClient dockerClient;
     private final DockerServiceResolver resolver;
@@ -63,7 +63,7 @@ public class ActionExecutorImpl implements ActionExecutor {
                               RedisConnectionFactory redisConnectionFactory,
                               RabbitTemplate rabbitTemplate,
                               SearchService searchService,
-                              ObjectProvider<JobLauncher> jobLauncherProvider,
+                              ObjectProvider<JobOperator> jobOperatorProvider,
                               ObjectProvider<Job> imageReprocessingJobProvider,
                               DockerClient dockerClient) {
         this.actionRepository = actionRepository;
@@ -71,7 +71,7 @@ public class ActionExecutorImpl implements ActionExecutor {
         this.redisConnectionFactory = redisConnectionFactory;
         this.rabbitTemplate = rabbitTemplate;
         this.searchService = searchService;
-        this.jobLauncherProvider = jobLauncherProvider;
+        this.jobOperatorProvider = jobOperatorProvider;
         this.imageReprocessingJobProvider = imageReprocessingJobProvider;
         this.dockerClient = dockerClient;
         this.resolver = new DockerServiceResolver(dockerClient);
@@ -197,9 +197,9 @@ public class ActionExecutorImpl implements ActionExecutor {
     }
 
     private ActionExecutionResult triggerImageReprocessing() {
-        JobLauncher launcher = jobLauncherProvider.getIfAvailable();
+        JobOperator operator = jobOperatorProvider.getIfAvailable();
         Job job = imageReprocessingJobProvider.getIfAvailable();
-        if (launcher == null || job == null) {
+        if (operator == null || job == null) {
             return ActionExecutionResult.failure("Batch image reprocessing indisponible");
         }
         try {
@@ -207,7 +207,7 @@ public class ActionExecutorImpl implements ActionExecutor {
                     .addLong("timestamp", System.currentTimeMillis())
                     .addString("triggeredBy", "health-agent")
                     .toJobParameters();
-            launcher.run(job, params);
+            operator.start(job, params);
             return ActionExecutionResult.ok("Job image reprocessing demarre");
         } catch (Exception e) {
             return ActionExecutionResult.failure("Echec du job: " + e.getMessage());
@@ -239,9 +239,9 @@ public class ActionExecutorImpl implements ActionExecutor {
             return Map.of();
         }
         try {
-            Map<String, Object> parsed = OBJECT_MAPPER.readValue(json, PARAMS_TYPE);
+            Map<String, Object> parsed = JSON_MAPPER.readValue(json, PARAMS_TYPE);
             return parsed == null ? Map.of() : parsed;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("[HEALTH_EXECUTOR] Invalid params JSON - json={}, error={}",
                     json, e.getMessage());
             return Map.of();

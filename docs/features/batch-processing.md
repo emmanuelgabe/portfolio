@@ -68,7 +68,7 @@ Key characteristics:
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                      JobLauncher                             │
+│                      JobOperator                             │
 │  Creates JobExecution with timestamp parameter              │
 └─────────────────────────────────────────────────────────────┘
                               │

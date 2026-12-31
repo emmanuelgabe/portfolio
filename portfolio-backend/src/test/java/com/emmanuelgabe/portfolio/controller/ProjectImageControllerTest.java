@@ -7,18 +7,18 @@ import com.emmanuelgabe.portfolio.dto.UpdateProjectImageRequest;
 import com.emmanuelgabe.portfolio.entity.ImageStatus;
 import com.emmanuelgabe.portfolio.exception.ResourceNotFoundException;
 import com.emmanuelgabe.portfolio.service.ProjectService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -53,7 +53,7 @@ class ProjectImageControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @MockitoBean
     private ProjectService projectService;
@@ -237,7 +237,7 @@ class ProjectImageControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/projects/1/images/10")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
+                .content(jsonMapper.writeValueAsString(request)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.altText", is("Updated alt")))
             .andExpect(jsonPath("$.caption", is("Updated caption")));
@@ -256,7 +256,7 @@ class ProjectImageControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/projects/1/images/999")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
+                .content(jsonMapper.writeValueAsString(request)))
             .andExpect(status().isNotFound());
 
         verify(projectService).updateProjectImage(eq(1L), eq(999L), any());
@@ -303,7 +303,7 @@ class ProjectImageControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/projects/1/images/reorder")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
+                .content(jsonMapper.writeValueAsString(request)))
             .andExpect(status().isOk());
 
         verify(projectService).reorderImages(eq(1L), any());
@@ -320,7 +320,7 @@ class ProjectImageControllerTest {
         // Act & Assert
         mockMvc.perform(put("/api/admin/projects/999/images/reorder")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
+                .content(jsonMapper.writeValueAsString(request)))
             .andExpect(status().isNotFound());
 
         verify(projectService).reorderImages(eq(999L), any());
