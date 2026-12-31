@@ -3293,7 +3293,7 @@
 - Comprehensive indexing strategy
 - UUID-based refresh tokens
 - Support for draft/publish workflows</p>
-<p><strong>Migration Tool</strong>: Flyway (V1-V33 migrations applied)</p>
+<p><strong>Migration Tool</strong>: Flyway (V1-V35 migrations applied)</p>
 <hr />
 <h2 id="2-schema-diagram">2. Schema Diagram<a class="headerlink" href="#2-schema-diagram" title="Permanent link">&para;</a></h2>
 <h3 id="entity-relationships">Entity Relationships<a class="headerlink" href="#entity-relationships" title="Permanent link">&para;</a></h3>
@@ -4804,6 +4804,16 @@
 <td>V33</td>
 <td>Health monitor</td>
 <td>health_reports, health_proposed_actions (with indexes and FK)</td>
+</tr>
+<tr>
+<td>V34</td>
+<td>Refresh token rotation</td>
+<td>refresh_tokens (added family_id, rotated_at)</td>
+</tr>
+<tr>
+<td>V35</td>
+<td>Spring Batch 6</td>
+<td>batch_job_seq renamed to batch_job_instance_seq</td>
 </tr>
 </tbody>
 </table>

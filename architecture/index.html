@@ -2714,7 +2714,7 @@
 <p>This section provides documentation of the Portfolio application architecture. The application follows a modern three-tier architecture with Angular frontend, Spring Boot backend, and PostgreSQL database.</p>
 <p><strong>Architecture Overview</strong>:
 - <strong>Frontend</strong>: Angular 18+ standalone components (SPA)
-- <strong>Backend</strong>: Spring Boot 3.4+ REST API (Java 21)
+- <strong>Backend</strong>: Spring Boot 4.2+ REST API (Java 21)
 - <strong>Database</strong>: PostgreSQL 17 with Flyway migrations
 - <strong>Messaging</strong>: RabbitMQ for async processing
 - <strong>Event Streaming</strong>: Apache Kafka for event-driven architecture
@@ -2764,7 +2764,7 @@
 </span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│      (Port 5432)         │   │      (Port 6379)         │   │      (Port 9200)         │
 </span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>│                          │   │                          │   │                          │
 </span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>│  - 17 tables             │   │  - Rate Limiting         │   │  - Full-text Search      │
-</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>│  - Flyway V1-V33         │   │  - Session Cache         │   │  - Articles &amp; Projects   │
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>│  - Flyway V1-V35         │   │  - Session Cache         │   │  - Articles &amp; Projects   │
 </span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>│  - Audit Logs            │   │  - Visitor Tracking      │   │  - Vector Embeddings     │
 </span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>└──────────────────────────┘   └──────────────────────────┘   └──────────────────────────┘
 </span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>                                                │
@@ -2893,7 +2893,7 @@
 <p><strong>File</strong>: <a href="database-schema/">database-schema.md</a></p>
 <p>Complete PostgreSQL database schema with Flyway migrations.</p>
 <p><strong>Topics</strong>:
-- 33 Flyway migrations (V1-V33)
+- 35 Flyway migrations (V1-V35)
 - 17 database tables
 - Entity relationships
 - Indexes and constraints</p>
