@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { DemoModeService } from '../../../services/demo-mode.service';
@@ -8,6 +8,7 @@ import { DemoModeService } from '../../../services/demo-mode.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './demo-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./demo-layout.component.scss'],
 })
 export class DemoLayoutComponent implements OnInit {

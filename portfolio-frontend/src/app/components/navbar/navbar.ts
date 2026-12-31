@@ -1,4 +1,11 @@
-import { Component, HostListener, inject, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  inject,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
@@ -17,6 +24,7 @@ import { User } from '../../models/auth.model';
   standalone: true,
   imports: [CommonModule, RouterLink, TranslateModule, LanguageSelectorComponent],
   templateUrl: './navbar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.css',
 })
 export class NavbarComponent implements OnInit, OnDestroy {

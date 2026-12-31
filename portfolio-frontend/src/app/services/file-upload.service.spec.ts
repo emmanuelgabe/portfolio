@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { FileUploadService, FileUploadResponse } from './file-upload.service';
 import { LoggerService } from './logger.service';
 import { environment } from '../../environments/environment';
@@ -22,7 +22,7 @@ describe('FileUploadService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         FileUploadService,
         { provide: LoggerService, useValue: loggerSpy },

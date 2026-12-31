@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -22,6 +22,7 @@ import {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslateModule, IconPickerComponent],
   templateUrl: './skill-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./skill-form.component.scss'],
 })
 export class SkillFormComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -9,6 +9,7 @@ import { SiteConfigurationService } from '../../../services/site-configuration.s
   standalone: true,
   imports: [CommonModule, RouterModule, TranslateModule],
   templateUrl: './legal-notice.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./legal-notice.component.css'],
 })
 export class LegalNoticeComponent implements OnInit {

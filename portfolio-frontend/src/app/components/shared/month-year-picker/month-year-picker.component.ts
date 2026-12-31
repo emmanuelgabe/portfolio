@@ -1,4 +1,11 @@
-import { Component, forwardRef, inject, Input, OnInit } from '@angular/core';
+import {
+  Component,
+  forwardRef,
+  inject,
+  Input,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -15,6 +22,7 @@ import { getLocaleFromLang } from '../../../utils/locale.utils';
   imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './month-year-picker.component.html',
   styleUrls: ['./month-year-picker.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

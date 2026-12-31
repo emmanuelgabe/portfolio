@@ -6,6 +6,7 @@ import {
   ViewChild,
   ElementRef,
   ChangeDetectorRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -43,6 +44,7 @@ const TOOL_LABEL_KEYS: Record<string, string> = {
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './chat-widget.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./chat-widget.component.css'],
 })
 export class ChatWidgetComponent implements OnInit, OnDestroy {

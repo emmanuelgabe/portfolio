@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -17,6 +17,7 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
   imports: [CommonModule, RouterLink, TranslateModule, SkeletonTableRowComponent],
   templateUrl: './tag-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tag-list.component.scss',
 })
 export class TagListComponent implements OnInit, OnDestroy {

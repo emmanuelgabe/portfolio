@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -13,6 +13,7 @@ import { SkeletonArticleCardComponent } from '../../../components/shared/skeleto
   standalone: true,
   imports: [CommonModule, TranslateModule, ArticleCardComponent, SkeletonArticleCardComponent],
   templateUrl: './article-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './article-list.component.css',
 })
 export class ArticleListComponent implements OnInit, OnDestroy {

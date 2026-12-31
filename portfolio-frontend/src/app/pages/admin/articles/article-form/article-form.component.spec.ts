@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Location } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
@@ -63,7 +63,7 @@ describe('ArticleFormComponent', () => {
         TranslateModule.forRoot(),
       ],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         { provide: ArticleService, useValue: articleServiceSpy },
         { provide: TagService, useValue: tagServiceSpy },

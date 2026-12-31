@@ -1,6 +1,6 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling, Router } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideToastr } from 'ngx-toastr';
 import {
@@ -56,7 +56,10 @@ bootstrapApplication(AppComponent, {
       preventDuplicates: true,
       progressBar: true,
     }),
-    provideHttpClient(withInterceptors([jwtInterceptor, retryInterceptor, loggingInterceptor])),
+    provideHttpClient(
+      withXhr(),
+      withInterceptors([jwtInterceptor, retryInterceptor, loggingInterceptor])
+    ),
     provideRouter(
       routes,
       withInMemoryScrolling({

@@ -1,6 +1,6 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideToastr } from 'ngx-toastr';
 import { TranslateModule } from '@ngx-translate/core';
 import { AppComponent } from './app.component';
@@ -18,7 +18,7 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent, TranslateModule.forRoot()],
-      providers: [provideRouter([]), provideHttpClient(), provideToastr()],
+      providers: [provideRouter([]), provideHttpClient(withXhr()), provideToastr()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppComponent);

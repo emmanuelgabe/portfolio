@@ -5,7 +5,7 @@ import {
   SiteConfigurationResponse,
   UpdateSiteConfigurationRequest,
 } from '../models/site-configuration.model';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 
 describe('SiteConfigurationService', () => {
   let service: SiteConfigurationService;
@@ -29,7 +29,7 @@ describe('SiteConfigurationService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
     });
     service = TestBed.inject(SiteConfigurationService);
     httpMock = TestBed.inject(HttpTestingController);

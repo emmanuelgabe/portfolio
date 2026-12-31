@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LanguageService, Language } from '../../../services/language.service';
 import { ClickOutsideDirective } from '../../../directives/click-outside.directive';
@@ -8,6 +8,7 @@ import { ClickOutsideDirective } from '../../../directives/click-outside.directi
   standalone: true,
   imports: [CommonModule, ClickOutsideDirective],
   templateUrl: './language-selector.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./language-selector.component.css'],
 })
 export class LanguageSelectorComponent {

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { BatchService, ImageReprocessingStats, LastJobInfo, JobRunResult } from './batch.service';
 import { LoggerService } from './logger.service';
@@ -39,7 +39,7 @@ describe('BatchService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         BatchService,
         { provide: LoggerService, useValue: loggerSpy },

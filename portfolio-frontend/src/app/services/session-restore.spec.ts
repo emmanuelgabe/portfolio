@@ -1,7 +1,7 @@
 import { ApplicationInitStatus } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService, provideSessionRestore } from './auth.service';
 import { LoggerService } from './logger.service';
@@ -32,7 +32,7 @@ describe('Session restore at startup', () => {
     loggerSpy = jasmine.createSpyObj('LoggerService', ['info', 'warn', 'error', 'debug']);
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptors([jwtInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([jwtInterceptor])),
         provideHttpClientTesting(),
         withSessionRestore ? provideSessionRestore() : [],
         { provide: Router, useValue: jasmine.createSpyObj('Router', ['navigate'], { url: '/' }) },

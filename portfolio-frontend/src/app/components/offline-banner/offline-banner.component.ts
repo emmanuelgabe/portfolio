@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ConnectivityService } from '../../services/connectivity.service';
@@ -8,6 +8,7 @@ import { ConnectivityService } from '../../services/connectivity.service';
   standalone: true,
   imports: [CommonModule, TranslateModule],
   templateUrl: './offline-banner.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './offline-banner.component.css',
 })
 export class OfflineBannerComponent {

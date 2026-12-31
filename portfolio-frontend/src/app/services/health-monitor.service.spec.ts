@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { HealthMonitorService } from './health-monitor.service';
 import { LoggerService } from './logger.service';
@@ -61,7 +61,7 @@ describe('HealthMonitorService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         HealthMonitorService,
         { provide: LoggerService, useValue: loggerSpy },

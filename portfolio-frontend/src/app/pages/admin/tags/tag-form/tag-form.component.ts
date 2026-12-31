@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -14,6 +14,7 @@ import { DemoModeService } from '../../../../services/demo-mode.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslateModule],
   templateUrl: './tag-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tag-form.component.scss',
 })
 export class TagFormComponent implements OnInit, OnDestroy {

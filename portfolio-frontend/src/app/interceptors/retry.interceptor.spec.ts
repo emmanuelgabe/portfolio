@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { retryInterceptor } from './retry.interceptor';
 import { LoggerService } from '../services/logger.service';
@@ -11,7 +11,7 @@ describe('retryInterceptor', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptors([retryInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([retryInterceptor])),
         provideHttpClientTesting(),
         { provide: LoggerService, useValue: jasmine.createSpyObj('LoggerService', ['debug']) },
       ],
