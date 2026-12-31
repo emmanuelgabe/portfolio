@@ -1,6 +1,7 @@
+import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
-import { DOCUMENT } from '@angular/common';
+
 import { SeoService, SeoConfig } from './seo.service';
 
 describe('SeoService', () => {

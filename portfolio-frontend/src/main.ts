@@ -28,7 +28,16 @@ if (environment.sentry.enabled && environment.sentry.dsn) {
     release: environment.version,
     integrations: [Sentry.browserTracingIntegration()],
     tracesSampleRate: environment.sentry.tracesSampleRate,
-    sendDefaultPii: false,
+    // The SDK collects these categories by default: keep personal data and payloads out of reports
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: { request: false, response: false },
+      httpBodies: [],
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+    },
   });
 }
 
