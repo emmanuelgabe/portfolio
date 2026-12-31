@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -3449,7 +3449,7 @@
 </tbody>
 </table>
 <p><strong>Constraints</strong>:
-<div class="language-sql highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">color</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="s1">&#39;^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$&#39;</span><span class="p">)</span>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">color</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="s1">'^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$'</span><span class="p">)</span>
 </span></code></pre></div></p>
 <p><strong>Indexes</strong>:
 - <code>idx_tags_name</code> - Name lookups</p>
@@ -3517,7 +3517,7 @@
 </tbody>
 </table>
 <p><strong>Constraints</strong>:
-<div class="language-sql highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">category</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;FRONTEND&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;BACKEND&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;DATABASE&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;DEVOPS&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;TOOLS&#39;</span><span class="p">))</span>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">category</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'FRONTEND'</span><span class="p">,</span><span class="w"> </span><span class="s1">'BACKEND'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DATABASE'</span><span class="p">,</span><span class="w"> </span><span class="s1">'DEVOPS'</span><span class="p">,</span><span class="w"> </span><span class="s1">'TOOLS'</span><span class="p">))</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">display_order</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
 </span></code></pre></div></p>
 <p><strong>Indexes</strong>:
@@ -3606,7 +3606,7 @@
 </tbody>
 </table>
 <p><strong>Constraints</strong>:
-<div class="language-sql highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="k">type</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;WORK&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;STAGE&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;EDUCATION&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;CERTIFICATION&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;VOLUNTEERING&#39;</span><span class="p">))</span>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="k">type</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'WORK'</span><span class="p">,</span><span class="w"> </span><span class="s1">'STAGE'</span><span class="p">,</span><span class="w"> </span><span class="s1">'EDUCATION'</span><span class="p">,</span><span class="w"> </span><span class="s1">'CERTIFICATION'</span><span class="p">,</span><span class="w"> </span><span class="s1">'VOLUNTEERING'</span><span class="p">))</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">end_date</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">end_date</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">start_date</span><span class="p">)</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">display_order</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
 </span></code></pre></div></p>
@@ -3698,9 +3698,9 @@
 </tbody>
 </table>
 <p><strong>Constraints</strong>:
-<div class="language-sql highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="k">role</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;ROLE_ADMIN&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;ROLE_GUEST&#39;</span><span class="p">))</span>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="k">role</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">'ROLE_ADMIN'</span><span class="p">,</span><span class="w"> </span><span class="s1">'ROLE_GUEST'</span><span class="p">))</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="k">char_length</span><span class="p">(</span><span class="n">username</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">email</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="s1">&#39;^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$&#39;</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">email</span><span class="w"> </span><span class="o">~</span><span class="w"> </span><span class="s1">'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'</span><span class="p">)</span>
 </span></code></pre></div></p>
 <p><strong>Indexes</strong>:
 - <code>idx_users_username</code> - Login lookups
@@ -3752,6 +3752,18 @@
 <td>Revocation flag</td>
 </tr>
 <tr>
+<td>family_id</td>
+<td>UUID</td>
+<td>NOT NULL, DEFAULT gen_random_uuid()</td>
+<td>Shared by all tokens of the same login</td>
+</tr>
+<tr>
+<td>rotated_at</td>
+<td>TIMESTAMP</td>
+<td>-</td>
+<td>When the token was replaced, NULL if it never was</td>
+</tr>
+<tr>
 <td>created_at</td>
 <td>TIMESTAMP</td>
 <td>NOT NULL, DEFAULT NOW</td>
@@ -3763,7 +3775,8 @@
 - <code>idx_refresh_tokens_token</code> - Token lookups
 - <code>idx_refresh_tokens_user_id</code> - User's tokens
 - <code>idx_refresh_tokens_expiry_date</code> - Expiration checks
-- <code>idx_refresh_tokens_revoked</code> - Active tokens</p>
+- <code>idx_refresh_tokens_revoked</code> - Active tokens
+- <code>idx_refresh_tokens_family_id</code> - Tokens of a login</p>
 <hr />
 <h3 id="cvs-table">CVs Table<a class="headerlink" href="#cvs-table" title="Permanent link">&para;</a></h3>
 <p><strong>Purpose</strong>: Version-controlled CV uploads</p>
@@ -4872,10 +4885,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copi\u00e9 dans le presse-papier", "clipboard.copy": "Copier dans le presse-papier", "search.result.more.one": "1 de plus sur cette page", "search.result.more.other": "# de plus sur cette page", "search.result.none": "Aucun document trouv\u00e9", "search.result.one": "1 document trouv\u00e9", "search.result.other": "# documents trouv\u00e9s", "search.result.placeholder": "Taper pour d\u00e9marrer la recherche", "search.result.term.missing": "Non trouv\u00e9", "select.version": "S\u00e9lectionner la version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copi\u00e9 dans le presse-papier", "clipboard.copy": "Copier dans le presse-papier", "search.result.more.one": "1 de plus sur cette page", "search.result.more.other": "# de plus sur cette page", "search.result.none": "Aucun document trouv\u00e9", "search.result.one": "1 document trouv\u00e9", "search.result.other": "# documents trouv\u00e9s", "search.result.placeholder": "Taper pour d\u00e9marrer la recherche", "search.result.term.missing": "Non trouv\u00e9", "select.version": "S\u00e9lectionner la version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
