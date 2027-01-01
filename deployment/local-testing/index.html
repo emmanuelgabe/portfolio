@@ -3349,7 +3349,7 @@
 <li>After staging deployment, test production locally: <code>make validate-prod</code></li>
 </ol>
 <h3 id="62-continuous-integration">6.2 Continuous Integration<a class="headerlink" href="#62-continuous-integration" title="Permanent link">&para;</a></h3>
-<p>The <code>health-check.yml</code> workflow runs these same tests on every push to develop:</p>
+<p>The <code>health-check.yml</code> workflow runs these same tests on every push to <code>dev</code>:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Builds all containers</span>
 </span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Waits for health checks</span>
 </span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Runs test-health.sh</span>
@@ -3374,7 +3374,7 @@
 <p>After successful local testing:</p>
 <ol>
 <li>Commit changes to feature branch</li>
-<li>Open PR to develop</li>
+<li>Open PR to <code>dev</code></li>
 <li>CI/CD will run automated tests</li>
 <li>Merge to staging for staging deployment</li>
 <li>Test staging environment</li>

@@ -1935,21 +1935,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#feature-branches" class="md-nav__link">
+  <a href="#working-branches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Feature Branches
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#hotfix-branches" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Hotfix Branches
+        Working Branches
       
     </span>
   </a>
@@ -2852,21 +2841,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#feature-branches" class="md-nav__link">
+  <a href="#working-branches" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Feature Branches
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#hotfix-branches" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Hotfix Branches
+        Working Branches
       
     </span>
   </a>
@@ -3132,20 +3110,59 @@
 </tbody>
 </table>
 <h3 id="branch-flow">Branch Flow<a class="headerlink" href="#branch-flow" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>feature/* ──&gt; dev ──&gt; staging ──&gt; main
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>hotfix/*  ─────────────────────&gt; main
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>feature/*, fix/*, chore/* ──&gt; dev ──&gt; staging ──&gt; main
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>hotfix/* ───────────────────────────────────────&gt; main
 </span></code></pre></div>
-<h3 id="feature-branches">Feature Branches<a class="headerlink" href="#feature-branches" title="Permanent link">&para;</a></h3>
-<p><strong>Naming Convention:</strong> <code>feature/&lt;ticket-id&gt;-&lt;short-description&gt;</code></p>
+<ul>
+<li>Every planned change goes through <code>dev</code>, including dependency and framework upgrades.</li>
+<li>Renovate opens its dependency pull requests against <code>dev</code>.</li>
+<li><code>staging</code> receives <code>dev</code> and deploys to the staging environment.</li>
+<li><code>main</code> receives <code>staging</code> and deploys to production.</li>
+<li>After each release, <code>dev</code> is realigned with <code>main</code>.</li>
+</ul>
+<h3 id="working-branches">Working Branches<a class="headerlink" href="#working-branches" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Purpose</th>
+<th>Created from</th>
+<th>Merged into</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feature/</code></td>
+<td>New functionality</td>
+<td><code>dev</code></td>
+<td><code>dev</code></td>
+</tr>
+<tr>
+<td><code>fix/</code></td>
+<td>Bug fix that can wait for the next release</td>
+<td><code>dev</code></td>
+<td><code>dev</code></td>
+</tr>
+<tr>
+<td><code>chore/</code></td>
+<td>Maintenance, tooling, dependency upgrades</td>
+<td><code>dev</code></td>
+<td><code>dev</code></td>
+</tr>
+<tr>
+<td><code>hotfix/</code></td>
+<td>Urgent fix for a production issue</td>
+<td><code>main</code></td>
+<td><code>main</code>, then <code>staging</code> and <code>dev</code></td>
+</tr>
+</tbody>
+</table>
+<p>Names use a short description in lowercase with dashes. GitHub deletes the branch after the merge.</p>
 <p><strong>Examples:</strong>
-- <code>feature/123-add-dark-mode</code>
-- <code>feature/456-user-authentication</code>
-- <code>feature/789-image-optimization</code></p>
-<h3 id="hotfix-branches">Hotfix Branches<a class="headerlink" href="#hotfix-branches" title="Permanent link">&para;</a></h3>
-<p><strong>Naming Convention:</strong> <code>hotfix/&lt;ticket-id&gt;-&lt;short-description&gt;</code></p>
-<p><strong>Examples:</strong>
-- <code>hotfix/321-fix-login-error</code>
-- <code>hotfix/654-security-patch</code></p>
+- <code>feature/add-dark-mode</code>
+- <code>fix/contact-form-validation</code>
+- <code>chore/upgrade-angular-22</code>
+- <code>hotfix/login-error</code></p>
 <hr />
 <h2 id="commit-conventions">Commit Conventions<a class="headerlink" href="#commit-conventions" title="Permanent link">&para;</a></h2>
 <h3 id="conventional-commits">Conventional Commits<a class="headerlink" href="#conventional-commits" title="Permanent link">&para;</a></h3>
@@ -3231,8 +3248,12 @@
 <td>Database</td>
 </tr>
 <tr>
-<td><code>docker</code></td>
-<td>Docker configuration</td>
+<td><code>infra</code></td>
+<td>Docker, CI/CD, and server configuration</td>
+</tr>
+<tr>
+<td><code>deps</code></td>
+<td>Dependency updates</td>
 </tr>
 <tr>
 <td><code>docs</code></td>
@@ -3257,7 +3278,7 @@
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>test<span class="o">(</span>frontend<span class="o">)</span>:<span class="w"> </span>add<span class="w"> </span>unit<span class="w"> </span>tests<span class="w"> </span><span class="k">for</span><span class="w"> </span>login<span class="w"> </span>component
 </span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
 </span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># CI/CD</span>
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>ci:<span class="w"> </span>add<span class="w"> </span>staging<span class="w"> </span>deployment<span class="w"> </span>workflow
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>ci<span class="o">(</span>infra<span class="o">)</span>:<span class="w"> </span>add<span class="w"> </span>staging<span class="w"> </span>deployment<span class="w"> </span>workflow
 </span></code></pre></div>
 <h3 id="commit-message-body">Commit Message Body<a class="headerlink" href="#commit-message-body" title="Permanent link">&para;</a></h3>
 <p>For complex changes, add a body:</p>
@@ -3272,7 +3293,7 @@
 <h2 id="merge-strategy">Merge Strategy<a class="headerlink" href="#merge-strategy" title="Permanent link">&para;</a></h2>
 <h3 id="pull-request-flow">Pull Request Flow<a class="headerlink" href="#pull-request-flow" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Create feature branch from <code>dev</code></li>
+<li>Create a working branch from <code>dev</code></li>
 <li>Implement changes</li>
 <li>Run tests locally</li>
 <li>Create Pull Request to <code>dev</code></li>

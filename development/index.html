@@ -2844,6 +2844,14 @@
 <td><code>fix/*</code></td>
 <td>Bug fixes</td>
 </tr>
+<tr>
+<td><code>chore/*</code></td>
+<td>Maintenance and dependency upgrades</td>
+</tr>
+<tr>
+<td><code>hotfix/*</code></td>
+<td>Urgent production fixes</td>
+</tr>
 </tbody>
 </table>
 <h3 id="42-commit-conventions">4.2 Commit Conventions<a class="headerlink" href="#42-commit-conventions" title="Permanent link">&para;</a></h3>
@@ -2858,7 +2866,7 @@
 <p><strong>Example</strong>: <code>feat(articles): add markdown rendering</code></p>
 <h3 id="43-pull-request-process">4.3 Pull Request Process<a class="headerlink" href="#43-pull-request-process" title="Permanent link">&para;</a></h3>
 <ol>
-<li>Create feature branch from <code>dev</code></li>
+<li>Create a <code>feature/*</code>, <code>fix/*</code> or <code>chore/*</code> branch from <code>dev</code></li>
 <li>Implement changes</li>
 <li>Run tests and quality checks</li>
 <li>Create PR to <code>dev</code></li>

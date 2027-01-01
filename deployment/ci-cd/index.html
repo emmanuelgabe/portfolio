@@ -3230,7 +3230,7 @@
 <tr>
 <td><strong>Health Check</strong></td>
 <td><code>health-check.yml</code></td>
-<td>Push/PR on main/develop</td>
+<td>Push/PR on dev</td>
 <td>Full stack integration tests</td>
 </tr>
 </tbody>
@@ -3261,8 +3261,7 @@
 - <strong>Triggers:</strong>
   - Push to <code>main</code> → Production deployment
   - Push to <code>staging</code> → Staging deployment
-  - Push to <code>develop</code> → Build only (no deployment)
-  - Push to <code>dev/**</code> → Build only (no deployment)
+  - Push to <code>dev</code> or <code>dev/**</code> → Build only (no deployment)
   - Pull requests to <code>main</code> or <code>staging</code> → Build only
 - <strong>Runner:</strong> self-hosted
 - <strong>Java Version:</strong> 21 (Temurin distribution)
@@ -3286,7 +3285,7 @@
 - Build application with <code>./gradlew build -x test</code>
 - Verify compilation without executing tests</p>
 <p><strong>Configuration:</strong>
-- <strong>Trigger:</strong> Push/PR to <code>main</code>, <code>develop</code>, <code>dev</code> with backend changes
+- <strong>Trigger:</strong> Push/PR to <code>main</code>, <code>staging</code>, <code>dev</code> with backend changes
 - <strong>Java Version:</strong> 21 (Temurin distribution)
 - <strong>Test Framework:</strong> JUnit 5 + Spring Boot Test
 - <strong>Blocking:</strong> Yes - tests must pass to merge</p>
@@ -3305,7 +3304,7 @@
 - Build production bundle with <code>npm run build --configuration production</code>
 - Verify build output in <code>dist/</code> folder</p>
 <p><strong>Configuration:</strong>
-- <strong>Trigger:</strong> Push/PR to <code>main</code>, <code>develop</code>, <code>dev</code> with frontend changes
+- <strong>Trigger:</strong> Push/PR to <code>main</code>, <code>staging</code>, <code>dev</code> with frontend changes
 - <strong>Node Version:</strong> 20
 - <strong>Test Framework:</strong> Karma + Jasmine
 - <strong>Browser:</strong> ChromeHeadless
@@ -3329,7 +3328,7 @@
 - Test full health chain
 - Show logs on failure</p>
 <p><strong>Configuration:</strong>
-- <strong>Trigger:</strong> Push/PR to <code>develop</code> only
+- <strong>Trigger:</strong> Push/PR to <code>dev</code> only
 - <strong>Timeout:</strong> 15 minutes
 - <strong>Blocking:</strong> Yes - all services must be healthy
 - <strong>Environment:</strong> Local development setup (not production/staging)</p>
@@ -3372,52 +3371,45 @@
 <hr />
 <h2 id="4-deployment-procedures">4. Deployment Procedures<a class="headerlink" href="#4-deployment-procedures" title="Permanent link">&para;</a></h2>
 <h3 id="41-production-deployment">4.1 Production Deployment<a class="headerlink" href="#41-production-deployment" title="Permanent link">&para;</a></h3>
-<p><strong>Standard Process:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </span>feature/new-feature
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>add<span class="w"> </span>.
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"feat: add new feature"</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>feature/new-feature
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># Create Pull Request to main branch → Review and merge</span>
-</span></code></pre></div></p>
+<p>Production is deployed by merging <code>staging</code> into <code>main</code> once the staging deployment is validated:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>switch<span class="w"> </span>main
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>merge<span class="w"> </span>--no-ff<span class="w"> </span>staging
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>main
+</span></code></pre></div>
+<p>See <a href="../../development/git-workflow/">Git Workflow</a> for the complete branch flow.</p>
 <h3 id="42-staging-deployment">4.2 Staging Deployment<a class="headerlink" href="#42-staging-deployment" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Option 1: Direct push</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>git<span class="w"> </span>checkout<span class="w"> </span>staging
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>git<span class="w"> </span>merge<span class="w"> </span>feature/new-feature
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>staging
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Option 2: Pull Request to staging</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>switch<span class="w"> </span>staging
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>git<span class="w"> </span>merge<span class="w"> </span>--no-ff<span class="w"> </span>dev
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>staging
 </span></code></pre></div>
 <h3 id="43-development-branch">4.3 Development Branch<a class="headerlink" href="#43-development-branch" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </span>dev/experimental-feature
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>dev/experimental-feature
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Build job executes, deploy job skipped</span>
-</span></code></pre></div>
+<p>Changes reach <code>dev</code> through pull requests. A push to <code>dev</code> runs the build job and skips the deploy job.</p>
 <hr />
 <h2 id="5-useful-commands">5. Useful Commands<a class="headerlink" href="#5-useful-commands" title="Permanent link">&para;</a></h2>
 <h3 id="51-running-tests-locally">5.1 Running Tests Locally<a class="headerlink" href="#51-running-tests-locally" title="Permanent link">&para;</a></h3>
 <p><strong>Backend Tests:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">cd</span><span class="w"> </span>portfolio-backend
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>./gradlew<span class="w"> </span><span class="nb">test</span><span class="w">                    </span><span class="c1"># Run all tests</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>./gradlew<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--tests<span class="w"> </span>HealthControllerTest<span class="w">  </span><span class="c1"># Run specific test</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>./gradlew<span class="w"> </span><span class="nb">test</span><span class="w"> </span>jacocoTestReport<span class="w">   </span><span class="c1"># Generate coverage report</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>portfolio-backend
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>./gradlew<span class="w"> </span><span class="nb">test</span><span class="w">                    </span><span class="c1"># Run all tests</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>./gradlew<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--tests<span class="w"> </span>HealthControllerTest<span class="w">  </span><span class="c1"># Run specific test</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>./gradlew<span class="w"> </span><span class="nb">test</span><span class="w"> </span>jacocoTestReport<span class="w">   </span><span class="c1"># Generate coverage report</span>
 </span></code></pre></div></p>
 <p><strong>Frontend Tests:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>portfolio-frontend
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">                          </span><span class="c1"># Run tests in watch mode</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--<span class="w"> </span>--watch<span class="o">=</span><span class="nb">false</span><span class="w">         </span><span class="c1"># Run once and exit</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--<span class="w"> </span>--code-coverage<span class="w">       </span><span class="c1"># Generate coverage</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--<span class="w"> </span>--browsers<span class="o">=</span>ChromeHeadlessCI<span class="w">  </span><span class="c1"># Headless mode (like CI)</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">cd</span><span class="w"> </span>portfolio-frontend
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w">                          </span><span class="c1"># Run tests in watch mode</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--<span class="w"> </span>--watch<span class="o">=</span><span class="nb">false</span><span class="w">         </span><span class="c1"># Run once and exit</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--<span class="w"> </span>--code-coverage<span class="w">       </span><span class="c1"># Generate coverage</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>npm<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--<span class="w"> </span>--browsers<span class="o">=</span>ChromeHeadlessCI<span class="w">  </span><span class="c1"># Headless mode (like CI)</span>
 </span></code></pre></div></p>
 <p><strong>Documentation Validation:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>./scripts/validate-docs.sh<span class="w">        </span><span class="c1"># Validate all documentation</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>./scripts/validate-docs.sh<span class="w"> </span>docs/<span class="w">  </span><span class="c1"># Validate specific directory</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>./scripts/validate-docs.sh<span class="w">        </span><span class="c1"># Validate all documentation</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>./scripts/validate-docs.sh<span class="w"> </span>docs/<span class="w">  </span><span class="c1"># Validate specific directory</span>
 </span></code></pre></div></p>
 <h3 id="52-container-management">5.2 Container Management<a class="headerlink" href="#52-container-management" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docker<span class="w"> </span>ps<span class="w"> </span>-a
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>docker-compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.prod.yml<span class="w"> </span>down
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>docker-compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.prod.yml<span class="w"> </span>up<span class="w"> </span>--build<span class="w"> </span>-d
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>portfolio-backend-prod
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>portfolio-backend-prod<span class="w"> </span>bash
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>ps<span class="w"> </span>-a
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker-compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.prod.yml<span class="w"> </span>down
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>docker-compose<span class="w"> </span>-f<span class="w"> </span>docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>docker-compose.prod.yml<span class="w"> </span>up<span class="w"> </span>--build<span class="w"> </span>-d
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>portfolio-backend-prod
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>portfolio-backend-prod<span class="w"> </span>bash
 </span></code></pre></div>
 <h3 id="53-viewing-cicd-results">5.3 Viewing CI/CD Results<a class="headerlink" href="#53-viewing-cicd-results" title="Permanent link">&para;</a></h3>
 <p><strong>GitHub Actions:</strong>
@@ -3428,24 +3420,24 @@
 - Backend: <code>portfolio-backend/build/reports/tests/test/index.html</code>
 - Frontend: <code>portfolio-frontend/coverage/index.html</code></p>
 <p><strong>Logs:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># View GitHub Actions runner logs</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>actions.runner.*<span class="w"> </span>-f
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># View GitHub Actions runner logs</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>actions.runner.*<span class="w"> </span>-f
 </span></code></pre></div></p>
 <h3 id="54-image-management">5.4 Image Management<a class="headerlink" href="#54-image-management" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>docker<span class="w"> </span>images<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>portfolio
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>rmi<span class="w"> </span>portfolio-backend:v1.0.0
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>docker<span class="w"> </span>image<span class="w"> </span>prune<span class="w"> </span>-a
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>docker<span class="w"> </span>system<span class="w"> </span>df
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>images<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>portfolio
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>docker<span class="w"> </span>rmi<span class="w"> </span>portfolio-backend:v1.0.0
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>docker<span class="w"> </span>image<span class="w"> </span>prune<span class="w"> </span>-a
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>docker<span class="w"> </span>system<span class="w"> </span>df
 </span></code></pre></div>
 <h3 id="55-volume-management">5.5 Volume Management<a class="headerlink" href="#55-volume-management" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>volume<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>portfolio
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>volume<span class="w"> </span>inspect<span class="w"> </span>portfolio_postgres_data_prod
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>docker<span class="w"> </span>volume<span class="w"> </span>ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>portfolio
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>volume<span class="w"> </span>inspect<span class="w"> </span>portfolio_postgres_data_prod
 </span></code></pre></div>
 <h3 id="56-monitoring">5.6 Monitoring<a class="headerlink" href="#56-monitoring" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span>stats
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>docker<span class="w"> </span>ps<span class="w"> </span>--format<span class="w"> </span><span class="s2">"table {{.Names}}\t{{.Status}}"</span>
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>curl<span class="w"> </span>http://localhost/health
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>curl<span class="w"> </span>http://localhost:3000/health
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>stats
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>ps<span class="w"> </span>--format<span class="w"> </span><span class="s2">"table {{.Names}}\t{{.Status}}"</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>curl<span class="w"> </span>http://localhost/health
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>curl<span class="w"> </span>http://localhost:3000/health
 </span></code></pre></div>
 <h3 id="57-database-backup-recovery">5.7 Database Backup &amp; Recovery<a class="headerlink" href="#57-database-backup-recovery" title="Permanent link">&para;</a></h3>
 <p><strong>Automatic Backups (Production Only):</strong>
@@ -3454,20 +3446,20 @@
 - Naming: <code>portfolio_prod_YYYYMMDD_HHMMSS.sql</code>
 - Retention: Last 5 backups kept</p>
 <p><strong>Manual Backup:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>portfolio-db-prod<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>postgres_app<span class="w"> </span>portfolio_prod<span class="w"> </span>&gt;<span class="w"> </span>backup.sql
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>portfolio-db-prod<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>postgres_app<span class="w"> </span>portfolio_prod<span class="w"> </span>&gt;<span class="w"> </span>backup.sql
 </span></code></pre></div></p>
 <p><strong>Restore from Backup:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Stop backend to prevent connections</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>docker<span class="w"> </span>stop<span class="w"> </span>portfolio-backend-prod
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Restore database</span>
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-i<span class="w"> </span>portfolio-db-prod<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>postgres_app<span class="w"> </span>portfolio_prod<span class="w"> </span>&lt;<span class="w"> </span>/path/to/backup.sql
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Restart backend</span>
-</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>docker<span class="w"> </span>start<span class="w"> </span>portfolio-backend-prod
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Stop backend to prevent connections</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>stop<span class="w"> </span>portfolio-backend-prod
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Restore database</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-i<span class="w"> </span>portfolio-db-prod<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>postgres_app<span class="w"> </span>portfolio_prod<span class="w"> </span>&lt;<span class="w"> </span>/path/to/backup.sql
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Restart backend</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>docker<span class="w"> </span>start<span class="w"> </span>portfolio-backend-prod
 </span></code></pre></div></p>
 <p><strong>List Available Backups:</strong>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>ls<span class="w"> </span>-lt<span class="w"> </span><span class="nv">$DEPLOY_BASE_PATH</span>/backups/portfolio_prod_*.sql
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ls<span class="w"> </span>-lt<span class="w"> </span><span class="nv">$DEPLOY_BASE_PATH</span>/backups/portfolio_prod_*.sql
 </span></code></pre></div></p>
 <hr />
 
