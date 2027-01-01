@@ -31,6 +31,7 @@ hotfix/* ───────────────────────�
 ```
 
 - Every planned change goes through `dev`, including dependency and framework upgrades.
+- Renovate opens its dependency pull requests against `dev`.
 - `staging` receives `dev` and deploys to the staging environment.
 - `main` receives `staging` and deploys to production.
 - After each release, `dev` is realigned with `main`.
