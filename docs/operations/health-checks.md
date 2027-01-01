@@ -239,8 +239,8 @@ healthcheck:
 **Purpose:** Tests local development environment
 
 **Triggers:**
-- Push to `develop` branch only
-- Pull requests to `develop` branch
+- Push to `dev` branch only
+- Pull requests to `dev` branch
 - Manual trigger via GitHub Actions UI
 
 **Steps:**
@@ -275,7 +275,7 @@ Navigate to GitHub Actions and trigger manually:
 Repository → Actions → Health Check CI → Run workflow
 ```
 
-Select the branch to test (typically `develop`)
+Select the branch to test (typically `dev`)
 
 ---
 

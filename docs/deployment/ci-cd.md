@@ -38,7 +38,7 @@ The CI/CD pipeline consists of five automated workflows:
 | **Backend Tests** | `backend-tests.yml` | Push/PR on backend changes | Run Spring Boot unit tests |
 | **Frontend Tests** | `frontend-tests.yml` | Push/PR on frontend changes | Run Angular unit tests |
 | **Documentation Quality** | `vale-docs.yml` | Push/PR on `.md` changes | Validate documentation style |
-| **Health Check** | `health-check.yml` | Push/PR on main/develop | Full stack integration tests |
+| **Health Check** | `health-check.yml` | Push/PR on dev | Full stack integration tests |
 
 ### 2.2 Main CI/CD Pipeline
 
@@ -70,8 +70,7 @@ The CI/CD pipeline consists of five automated workflows:
 - **Triggers:**
   - Push to `main` → Production deployment
   - Push to `staging` → Staging deployment
-  - Push to `develop` → Build only (no deployment)
-  - Push to `dev/**` → Build only (no deployment)
+  - Push to `dev` or `dev/**` → Build only (no deployment)
   - Pull requests to `main` or `staging` → Build only
 - **Runner:** self-hosted
 - **Java Version:** 21 (Temurin distribution)
@@ -101,7 +100,7 @@ The CI/CD pipeline consists of five automated workflows:
 - Verify compilation without executing tests
 
 **Configuration:**
-- **Trigger:** Push/PR to `main`, `develop`, `dev` with backend changes
+- **Trigger:** Push/PR to `main`, `staging`, `dev` with backend changes
 - **Java Version:** 21 (Temurin distribution)
 - **Test Framework:** JUnit 5 + Spring Boot Test
 - **Blocking:** Yes - tests must pass to merge
@@ -125,7 +124,7 @@ The CI/CD pipeline consists of five automated workflows:
 - Verify build output in `dist/` folder
 
 **Configuration:**
-- **Trigger:** Push/PR to `main`, `develop`, `dev` with frontend changes
+- **Trigger:** Push/PR to `main`, `staging`, `dev` with frontend changes
 - **Node Version:** 20
 - **Test Framework:** Karma + Jasmine
 - **Browser:** ChromeHeadless
@@ -155,7 +154,7 @@ The CI/CD pipeline consists of five automated workflows:
 - Show logs on failure
 
 **Configuration:**
-- **Trigger:** Push/PR to `develop` only
+- **Trigger:** Push/PR to `dev` only
 - **Timeout:** 15 minutes
 - **Blocking:** Yes - all services must be healthy
 - **Environment:** Local development setup (not production/staging)
@@ -181,33 +180,27 @@ The CI/CD pipeline consists of five automated workflows:
 
 ### 4.1 Production Deployment
 
-**Standard Process:**
+Production is deployed by merging `staging` into `main` once the staging deployment is validated:
+
 ```bash
-git checkout -b feature/new-feature
-git add .
-git commit -m "feat: add new feature"
-git push origin feature/new-feature
-# Create Pull Request to main branch → Review and merge
+git switch main
+git merge --no-ff staging
+git push origin main
 ```
+
+See [Git Workflow](../development/git-workflow.md) for the complete branch flow.
 
 ### 4.2 Staging Deployment
 
 ```bash
-# Option 1: Direct push
-git checkout staging
-git merge feature/new-feature
+git switch staging
+git merge --no-ff dev
 git push origin staging
-
-# Option 2: Pull Request to staging
 ```
 
 ### 4.3 Development Branch
 
-```bash
-git checkout -b dev/experimental-feature
-git push origin dev/experimental-feature
-# Build job executes, deploy job skipped
-```
+Changes reach `dev` through pull requests. A push to `dev` runs the build job and skips the deploy job.
 
 ---
 
