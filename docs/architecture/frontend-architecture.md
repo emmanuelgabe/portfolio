@@ -16,7 +16,7 @@
 
 ## 1. Overview
 
-The frontend is built with **Angular 18** using **standalone components** architecture.
+The frontend is built with **Angular 22** using **standalone components** architecture.
 
 **Key Architectural Decisions**:
 - Standalone components (no NgModules)
@@ -34,7 +34,7 @@ The frontend is built with **Angular 18** using **standalone components** archit
 
 ### Core Framework
 
-**Angular 18 LTS**:
+**Angular 22**:
 - Standalone components
 - Signals (reactive primitives)
 - HttpClient for API communication
@@ -51,7 +51,7 @@ The frontend is built with **Angular 18** using **standalone components** archit
 
 ### Build Tools
 
-- **TypeScript 5.5** (strict mode)
+- **TypeScript 6.0** (strict mode)
 - **Vite** (development server)
 - **ESLint + Prettier** (code quality)
 - **Husky + lint-staged** (pre-commit hooks)

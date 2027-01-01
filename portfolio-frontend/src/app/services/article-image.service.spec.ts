@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ArticleImageService } from './article-image.service';
 import { LoggerService } from './logger.service';
 import { ArticleImageResponse } from '../models/article.model';
@@ -24,7 +24,7 @@ describe('ArticleImageService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         ArticleImageService,
         { provide: LoggerService, useValue: loggerSpy },

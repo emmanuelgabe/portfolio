@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { interval, Subscription } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
@@ -12,6 +12,7 @@ import { ModalService } from '../../../services/modal.service';
  * Allows user to extend session or logout gracefully
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-session-expiry-modal',
   standalone: true,
   imports: [CommonModule],

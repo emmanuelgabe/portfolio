@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -21,6 +21,7 @@ import { ToastrService } from 'ngx-toastr';
     DemoDisabledDirective,
   ],
   templateUrl: './audit-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./audit-list.component.scss'],
 })
 export class AdminAuditListComponent implements OnInit {

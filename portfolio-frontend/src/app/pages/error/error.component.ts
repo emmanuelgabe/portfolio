@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LoggerService } from '../../services/logger.service';
@@ -62,6 +62,7 @@ const DEFAULT_ERROR = ERROR_CONFIGS['404'];
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './error.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './error.component.css',
 })
 export class ErrorComponent implements OnInit {

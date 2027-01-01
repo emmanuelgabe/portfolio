@@ -1,6 +1,6 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NgChartsModule } from 'ng2-charts';
+import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartType } from 'chart.js';
 import { DailyVisitorData } from '../../../services/active-users.service';
 
@@ -11,12 +11,13 @@ import { DailyVisitorData } from '../../../services/active-users.service';
 @Component({
   selector: 'app-visitors-chart',
   standalone: true,
-  imports: [CommonModule, NgChartsModule],
+  imports: [CommonModule, BaseChartDirective],
   template: `
     <div class="chart-container">
       <canvas baseChart [data]="chartData" [options]="chartOptions" [type]="chartType"> </canvas>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .chart-container {

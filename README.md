@@ -63,7 +63,7 @@ flowchart TB
     end
 
     subgraph Application["Application Layer"]
-        FE["Angular 19<br/>Frontend"]
+        FE["Angular 22<br/>Frontend"]
         BE["Spring Boot 4<br/>Backend"]
     end
 
@@ -189,8 +189,8 @@ flowchart TB
 [sonar-url]: https://sonarcloud.io/summary/new_code?id=emmanuelgabe_portfolio
 
 <!-- Tech Stack Badges -->
-[angular-badge]: https://img.shields.io/badge/Angular-19-DD0031?logo=angular&logoColor=white
-[ts-badge]: https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white
+[angular-badge]: https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white
+[ts-badge]: https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white
 [bootstrap-badge]: https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white
 [rxjs-badge]: https://img.shields.io/badge/RxJS-B7178C?logo=reactivex&logoColor=white
 [spring-badge]: https://img.shields.io/badge/Spring%20Boot-4.2-brightgreen?logo=springboot&logoColor=white

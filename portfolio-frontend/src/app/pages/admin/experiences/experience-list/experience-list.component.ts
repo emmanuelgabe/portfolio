@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -26,6 +26,7 @@ import { ToastrService } from 'ngx-toastr';
     SearchInputComponent,
   ],
   templateUrl: './experience-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './experience-list.component.css',
 })
 export class ExperienceListComponent implements OnInit, OnDestroy {

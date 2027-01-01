@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { LazyImageDirective } from './lazy-image.directive';
 
@@ -12,6 +12,7 @@ import { LazyImageDirective } from './lazy-image.directive';
     />
   `,
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [LazyImageDirective],
 })
 class TestHostComponent {

@@ -23,31 +23,30 @@
     "npm": ">=11.0.0"
   },
   "dependencies": {
-    "@angular/animations": "^19.2.16",
-    "@angular/cdk": "^19.2.16",
-    "@angular/common": "^19.2.16",
-    "@angular/compiler": "^19.2.16",
-    "@angular/core": "^19.2.16",
-    "@angular/forms": "^19.2.16",
-    "@angular/platform-browser": "^19.2.16",
-    "@angular/platform-browser-dynamic": "^19.2.16",
-    "@angular/router": "^19.2.16",
-    "@angular/service-worker": "^19.2.16",
+    "@angular/animations": "^22.3.4",
+    "@angular/cdk": "^22.3.6",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-browser-dynamic": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@angular/service-worker": "^22.3.4",
     "@fortawesome/fontawesome-free": "^7.1.0",
-    "@ng-bootstrap/ng-bootstrap": "^18.0.0",
+    "@ng-bootstrap/ng-bootstrap": "^21.0.0",
     "@ngx-translate/core": "^17.0.0",
     "@ngx-translate/http-loader": "^17.0.0",
     "@popperjs/core": "^2.11.8",
-    "@sentry/angular": "^8.55.0",
+    "@sentry/angular": "^11.30.0",
     "bootstrap": "^5.3.3",
     "bootstrap-icons": "^1.13.1",
     "chart.js": "^4.5.1",
     "dompurify": "^3.3.1",
     "easymde": "^2.20.0",
     "lottie-web": "^5.13.0",
-    "ng2-charts": "^5.0.4",
-    "ngx-quill": "^27.1.2",
-    "ngx-toastr": "^19.1.0",
+    "ng2-charts": "^12.0.0",
+    "ngx-toastr": "^20.0.5",
     "prismjs": "^1.30.0",
     "quill": "^2.0.3",
     "rxjs": "~7.8.0",
@@ -56,9 +55,9 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^19.2.16",
-    "@angular/cli": "^19.2.16",
-    "@angular/compiler-cli": "^19.2.16",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
     "@types/dompurify": "^3.0.5",
     "@types/jasmine": "^5.1.12",
     "@types/node": "^24.19.5",
@@ -69,6 +68,7 @@
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.2.1",
     "husky": "^9.1.7",
+    "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "^5.12.1",
     "karma": "^6.4.4",
     "karma-chrome-launcher": "^3.2.0",
@@ -77,6 +77,12 @@
     "karma-jasmine-html-reporter": "^2.1.0",
     "lint-staged": "^15.2.11",
     "prettier": "^3.4.2",
-    "typescript": "~5.5.0"
+    "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "ngx-toastr": {
+      "@angular/common": "$@angular/common",
+      "@angular/core": "$@angular/core"
+    }
   }
 }

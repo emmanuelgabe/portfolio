@@ -1,4 +1,11 @@
-import { Component, inject, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  AfterViewInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -24,6 +31,7 @@ import EasyMDE from 'easymde';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslateModule],
   templateUrl: './article-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./article-form.component.scss'],
 })
 export class ArticleFormComponent implements OnInit, AfterViewInit, OnDestroy {

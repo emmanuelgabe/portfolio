@@ -1,4 +1,10 @@
-import { Component, OnInit, AfterViewChecked, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  AfterViewChecked,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -16,6 +22,7 @@ declare const Prism: typeof import('prismjs');
   standalone: true,
   imports: [CommonModule, RouterModule, TranslateModule, SkeletonArticleDetailComponent],
   templateUrl: './article-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './article-detail.component.css',
 })
 export class ArticleDetailComponent implements OnInit, AfterViewChecked {

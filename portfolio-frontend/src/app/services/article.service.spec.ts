@@ -6,7 +6,7 @@ import {
   CreateArticleRequest,
   UpdateArticleRequest,
 } from '../models/article.model';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 
 describe('ArticleService', () => {
   let service: ArticleService;
@@ -32,7 +32,7 @@ describe('ArticleService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
     });
     service = TestBed.inject(ArticleService);
     httpMock = TestBed.inject(HttpTestingController);

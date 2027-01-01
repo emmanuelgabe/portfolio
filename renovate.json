@@ -49,7 +49,7 @@
         "dependencyDashboardApproval": true
       },
       {
-        "description": "Pinned by Angular 19 peer dependencies, upgrade Angular first",
+        "description": "Pinned by Angular peer dependencies, upgraded together with Angular",
         "matchManagers": ["npm"],
         "matchPackageNames": ["typescript", "zone.js"],
         "enabled": false

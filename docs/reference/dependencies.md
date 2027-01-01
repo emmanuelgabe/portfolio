@@ -83,8 +83,8 @@ cd portfolio-frontend && npm list
 ## Frontend Stack
 
 ### Core Framework
-- **Angular 18 LTS** - Framework with standalone components
-- **TypeScript 5.x** - Programming language
+- **Angular 22** - Framework with standalone components
+- **TypeScript 6.x** - Programming language
 - **RxJS 7.x** - Reactive programming
 - **Zone.js** - Change detection
 

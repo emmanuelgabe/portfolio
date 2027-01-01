@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -22,6 +22,7 @@ export type ActionDecisionMode = 'approve' | 'reject';
   standalone: true,
   imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './action-approval-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./action-approval-modal.component.scss'],
 })
 export class ActionApprovalModalComponent {

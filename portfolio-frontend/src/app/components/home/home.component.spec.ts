@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideToastr } from 'ngx-toastr';
 import { TranslateModule } from '@ngx-translate/core';
 import { HomeComponent } from './home.component';
@@ -208,7 +208,7 @@ describe('HomeComponent', () => {
         { provide: ArticleService, useValue: mockArticleService },
         { provide: SiteConfigurationService, useValue: mockSiteConfigService },
         { provide: LoggerService, useValue: mockLoggerService },
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideToastr(),
       ],
     }).compileComponents();

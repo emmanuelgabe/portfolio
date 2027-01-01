@@ -20,7 +20,7 @@ This section documents development processes, conventions, and best practices fo
 
 **Development Stack**:
 - **Backend**: Java 21, Spring Boot 4.2+, Gradle
-- **Frontend**: Angular 18, TypeScript 5.5, npm
+- **Frontend**: Angular 22, TypeScript 6.0, npm
 - **Database**: PostgreSQL 17, Flyway migrations
 - **Containers**: Docker, Docker Compose
 

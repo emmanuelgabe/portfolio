@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -25,6 +25,7 @@ import { ToastrService } from 'ngx-toastr';
     SearchInputComponent,
   ],
   templateUrl: './article-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./article-list.component.scss'],
 })
 export class AdminArticleListComponent implements OnInit, OnDestroy {

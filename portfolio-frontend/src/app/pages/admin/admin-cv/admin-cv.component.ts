@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { environment } from '../../../../environments/environment';
   standalone: true,
   imports: [CommonModule, TranslateModule],
   templateUrl: './admin-cv.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./admin-cv.component.css'],
 })
 export class AdminCvComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-skeleton-skill-card',
@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       <div class="skeleton-name skeleton--animated"></div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .skeleton-skill-card {

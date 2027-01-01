@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -33,6 +33,7 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, TranslateModule],
   templateUrl: './health-monitor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./health-monitor.component.scss'],
 })
 export class HealthMonitorComponent implements OnInit, OnDestroy {

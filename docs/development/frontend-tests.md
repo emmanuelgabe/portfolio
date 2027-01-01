@@ -97,13 +97,12 @@ describe('AppComponent', () => {
 module.exports = function(config) {
   config.set({
     basePath: '',
-    frameworks: ['jasmine', '@angular-devkit/build-angular'],
+    frameworks: ['jasmine'],
     plugins: [
       require('karma-jasmine'),
       require('karma-chrome-launcher'),
       require('karma-jasmine-html-reporter'),
-      require('karma-coverage'),
-      require('@angular-devkit/build-angular/plugins/karma')
+      require('karma-coverage')
     ],
     browsers: ['Chrome'],
     customLaunchers: {
@@ -138,7 +137,7 @@ Ensure `angular.json` includes:
     "portfolio-frontend": {
       "architect": {
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:karma",
           "options": {
             "karmaConfig": "karma.conf.js"
           }

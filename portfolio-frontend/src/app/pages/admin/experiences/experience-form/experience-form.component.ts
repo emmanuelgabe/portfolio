@@ -1,4 +1,12 @@
-import { Component, inject, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
@@ -25,6 +33,7 @@ import { MonthYearPickerComponent } from '../../../../components/shared/month-ye
     MonthYearPickerComponent,
   ],
   templateUrl: './experience-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './experience-form.component.css',
 })
 export class ExperienceFormComponent implements OnInit, OnDestroy {

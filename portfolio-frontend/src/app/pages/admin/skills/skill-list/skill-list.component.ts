@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -17,6 +17,7 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
   imports: [CommonModule, RouterModule, TranslateModule, SkeletonTableRowComponent],
   templateUrl: './skill-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./skill-list.component.scss'],
 })
 export class SkillListComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,6 +10,7 @@ import { SiteConfigurationService } from '../../services/site-configuration.serv
   standalone: true,
   imports: [CommonModule, RouterModule, TranslateModule],
   templateUrl: './article-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './article-card.component.css',
 })
 export class ArticleCardComponent implements OnInit {
