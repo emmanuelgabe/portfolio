@@ -196,7 +196,7 @@ Before submitting documentation changes:
 
 The CI/CD pipeline automatically validates documentation:
 
-- **Trigger:** On every push and pull request to `main`, `develop`, `dev`
+- **Trigger:** On every push and pull request to `main`, `staging`, `dev`
 - **Scope:** All `.md` files (README, docs/, CHANGELOG)
 - **Tool:** Vale with Google Developer Documentation Style Guide
 - **Result:** Annotations on GitHub pull requests with suggestions
