@@ -189,7 +189,7 @@ Password: (from .env file)
 
 ### 6.2 Continuous Integration
 
-The `health-check.yml` workflow runs these same tests on every push to develop:
+The `health-check.yml` workflow runs these same tests on every push to `dev`:
 
 ```yaml
 - Builds all containers
@@ -228,7 +228,7 @@ docker stats portfolio-frontend-local portfolio-backend-local portfolio-db-local
 After successful local testing:
 
 1. Commit changes to feature branch
-2. Open PR to develop
+2. Open PR to `dev`
 3. CI/CD will run automated tests
 4. Merge to staging for staging deployment
 5. Test staging environment

@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.0] - 2027-01-01
+
+### Changed
+- Frontend upgraded to Angular 22.3 and TypeScript 6.0, without change to the user interface
+- Frontend built with Node.js 24 LTS: Docker images, CI jobs and `engines` field
+- Frontend build moved from the deprecated `@angular-devkit/build-angular` package to `@angular/build`
+- Documentation aligned with the new frontend versions
+
+### Removed
+- Unused `ngx-quill` dependency
+
+### Security
+- Open npm security alerts reduced from 92 to 1 low severity alert (quill, no fix available)
+- Sentry 11 data collection restricted: no user info, cookies, headers or request bodies in the reports
+
+### Dependencies
+- ng-bootstrap 21, ng2-charts 12, ngx-toastr 20, Sentry for Angular 11
+
+---
+
 ## [1.5.0] - 2026-12-31
 
 ### Added

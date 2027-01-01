@@ -26,26 +26,32 @@ Branch strategy, commit conventions, and version management for the Portfolio pr
 ### Branch Flow
 
 ```
-feature/* ──> dev ──> staging ──> main
-hotfix/*  ─────────────────────> main
+feature/*, fix/*, chore/* ──> dev ──> staging ──> main
+hotfix/* ───────────────────────────────────────> main
 ```
 
-### Feature Branches
+- Every planned change goes through `dev`, including dependency and framework upgrades.
+- Renovate opens its dependency pull requests against `dev`.
+- `staging` receives `dev` and deploys to the staging environment.
+- `main` receives `staging` and deploys to production.
+- After each release, `dev` is realigned with `main`.
 
-**Naming Convention:** `feature/<ticket-id>-<short-description>`
+### Working Branches
+
+| Prefix | Purpose | Created from | Merged into |
+|--------|---------|--------------|-------------|
+| `feature/` | New functionality | `dev` | `dev` |
+| `fix/` | Bug fix that can wait for the next release | `dev` | `dev` |
+| `chore/` | Maintenance, tooling, dependency upgrades | `dev` | `dev` |
+| `hotfix/` | Urgent fix for a production issue | `main` | `main`, then `staging` and `dev` |
+
+Names use a short description in lowercase with dashes. GitHub deletes the branch after the merge.
 
 **Examples:**
-- `feature/123-add-dark-mode`
-- `feature/456-user-authentication`
-- `feature/789-image-optimization`
-
-### Hotfix Branches
-
-**Naming Convention:** `hotfix/<ticket-id>-<short-description>`
-
-**Examples:**
-- `hotfix/321-fix-login-error`
-- `hotfix/654-security-patch`
+- `feature/add-dark-mode`
+- `fix/contact-form-validation`
+- `chore/upgrade-angular-22`
+- `hotfix/login-error`
 
 ---
 
@@ -79,7 +85,8 @@ Format: `<type>(<scope>): <description>`
 | `api` | API changes |
 | `auth` | Authentication |
 | `db` | Database |
-| `docker` | Docker configuration |
+| `infra` | Docker, CI/CD, and server configuration |
+| `deps` | Dependency updates |
 | `docs` | Documentation |
 
 ### Examples
@@ -101,7 +108,7 @@ refactor(backend): extract image processing logic
 test(frontend): add unit tests for login component
 
 # CI/CD
-ci: add staging deployment workflow
+ci(infra): add staging deployment workflow
 ```
 
 ### Commit Message Body
@@ -123,7 +130,7 @@ feat(backend): add rate limiting for authentication
 
 ### Pull Request Flow
 
-1. Create feature branch from `dev`
+1. Create a working branch from `dev`
 2. Implement changes
 3. Run tests locally
 4. Create Pull Request to `dev`
