@@ -8,7 +8,7 @@
     "prConcurrentLimit": 3,
     "prHourlyLimit": 2,
     "labels": ["dependencies"],
-    "dependencyDashboard": true,
+    "dependencyDashboard": { "enabled": true },
     "packageRules": [
       {
         "description": "Locally built images, absent from any registry",
