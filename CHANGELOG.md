@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.6.1] - 2027-01-01
+
+### Added
+- Pull request template
+
+### Changed
+- Renovate opens its pull requests against `dev` instead of `main`
+- Git workflow documentation aligned with the actual branch flow, references to the nonexistent `develop` branch removed
+- Line endings normalized to LF across the repository, CRLF kept for Windows batch scripts
+
+### Fixed
+- Local builds no longer report a dirty version: the generated `version.ts` file is not tracked anymore
+- Shell scripts and `gradlew` executable right after a clone
+
+---
+
 ## [1.6.0] - 2027-01-01
 
 ### Changed
