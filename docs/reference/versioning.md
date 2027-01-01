@@ -82,7 +82,10 @@ export const VERSION = 'v1.2.3-5-ga1b2c3d';
 |-------|---------|
 | Development | `npm start` |
 | Build | `npm run build` |
+| Test | `npm test` |
 | Docker build | Dockerfile execution |
+
+The file is ignored by Git. In a fresh clone, run `npm run version:generate` before calling `npx tsc` directly.
 
 ### 3.3 Usage
 
