@@ -3,6 +3,7 @@
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
     "mode": "full",
+    "baseBranchPatterns": ["dev"],
     "timezone": "Europe/Paris",
     "prConcurrentLimit": 3,
     "prHourlyLimit": 2,
