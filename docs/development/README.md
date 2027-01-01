@@ -101,6 +101,8 @@ docker-compose logs -f backend
 | `dev` | Active development |
 | `feature/*` | New features |
 | `fix/*` | Bug fixes |
+| `chore/*` | Maintenance and dependency upgrades |
+| `hotfix/*` | Urgent production fixes |
 
 ### 4.2 Commit Conventions
 
@@ -118,7 +120,7 @@ docker-compose logs -f backend
 
 ### 4.3 Pull Request Process
 
-1. Create feature branch from `dev`
+1. Create a `feature/*`, `fix/*` or `chore/*` branch from `dev`
 2. Implement changes
 3. Run tests and quality checks
 4. Create PR to `dev`
